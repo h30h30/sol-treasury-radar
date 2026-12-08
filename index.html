@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
@@ -33,6 +33,14 @@
       </div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <span id="snapshotBadge" class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">Loading snapshot...</span>
+        <button id="syncLiveBtn" type="button"
+                title="Fetch live SOL spot price, 24h global volume & verified Solana DEX pool depth via CoinGecko & GeckoTerminal public APIs (zero exposed keys)"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 transition font-medium cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+          <svg id="syncLiveIcon" class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span id="syncLiveText">Sync Live</span>
+        </button>
         <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener"
            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20 transition font-medium">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -201,9 +209,9 @@
               <strong class="text-slate-200">Why both metrics matter:</strong> Public companies execute large blocks via CEX/OTC desks (~<span id="inlineDays"></span> days at 10% global daily volume), whereas verified Solana onchain SOL/stablecoin pools hold only <span id="inlineDexLiq" class="text-emerald-300 font-medium"></span> — illustrating why corporate treasuries cannot unwind directly on spot DEXs without severe slippage.
             </div>
             <div class="space-y-2">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-semibold text-slate-200">Verified Solana Onchain Pools (SOL/USDC & SOL/USDT)</span>
-                <span class="text-[11px] text-slate-400">Canonical mint filter</span>
+              <div class="flex items-center justify-between text-xs gap-2">
+                <span class="font-semibold text-slate-200">Verified Solana Onchain Pools (SOL / Stablecoins)</span>
+                <span id="dexSourceLabel" class="text-[11px] text-slate-400">Canonical mint filter</span>
               </div>
               <div class="overflow-x-auto rounded-xl border border-slate-800">
                 <table class="w-full text-xs text-left">
@@ -332,7 +340,7 @@
             <div class="font-semibold text-slate-300">Methodology & Transparency</div>
             <p class="leading-relaxed">
               Classification: <strong class="text-emerald-300">Pure-Play</strong> (active &ge;90% SOL weight), <strong class="text-purple-300">Multi-Asset</strong> (active &lt;90% SOL weight), <strong class="text-rose-300">Exited</strong> (0 SOL currently held).
-              Supply share reflects circulating supply from CoinGecko's aggregate treasury endpoint. Undisclosed cost basis and mNAV values are explicitly labeled rather than estimated. Informational analytics only — not financial advice.
+              Supply share reflects circulating supply from CoinGecko's aggregate treasury endpoint. Undisclosed cost basis and mNAV values are explicitly labeled rather than estimated. Clicking <strong class="text-emerald-300">Sync Live</strong> refreshes spot prices, 24h volume, and verified Solana DEX pool depth client-side via CoinGecko &amp; GeckoTerminal public APIs without exposing private keys, while corporate filings refresh automatically via GitHub Actions. Informational analytics only — not financial advice.
             </p>
           </div>
           <div class="text-left sm:text-right space-y-1 shrink-0">
@@ -425,6 +433,15 @@
     let companyFilter = 'all';
     let tapeCoinFilter = 'solana';
     let showMnavOutliers = false;
+    let eventsBound = false;
+    let isSyncingLive = false;
+
+    const LIVE_STATE = {
+      active: false,
+      syncedAt: null,
+      solChange24h: null,
+      dexLive: false
+    };
 
     const fmtNum = (n, d = 0) => n == null || isNaN(n) ? 'Undisclosed' : Number(n).toLocaleString('en-US', { maximumFractionDigits: d });
     const fmtUSD = (n) => {
@@ -444,6 +461,18 @@
       if (abs >= 1e3) return `${sign}${(abs / 1e3).toFixed(1)}K SOL`;
       return `${sign}${Number(abs).toLocaleString('en-US', { maximumFractionDigits: 1 })} SOL`;
     };
+
+    async function fetchJsonWithTimeout(url, timeoutMs = 10000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
     // Unified, consistent 3-way classification
     function classifyCompany(c) {
@@ -497,6 +526,10 @@
         document.getElementById('statusBanner').classList.add('hidden');
         document.getElementById('dashboardContent').classList.remove('hidden');
         renderAll();
+        if (!eventsBound) {
+          bindEvents();
+          eventsBound = true;
+        }
       } catch (err) {
         document.getElementById('statusBanner').innerHTML = `
           <p class="text-rose-400 font-semibold mb-2">Could not load snapshot.json (${err.message})</p>
@@ -505,12 +538,201 @@
       }
     }
 
-    function renderAll() {
+    function updateHeaderBadge() {
       const s = SNAPSHOT.summary;
       const dt = new Date(SNAPSHOT.generated_at_utc);
+      const snapStr = dt.toUTCString().slice(5, 22);
+      const badge = document.getElementById('snapshotBadge');
+
+      if (LIVE_STATE.active && LIVE_STATE.syncedAt) {
+        const chg = LIVE_STATE.solChange24h;
+        const chgHtml = (chg != null && isFinite(chg))
+          ? `<span class="${chg >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">(${chg >= 0 ? '+' : ''}${chg.toFixed(1)}%)</span>`
+          : '';
+        const syncTime = LIVE_STATE.syncedAt.toISOString().slice(11, 16);
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/35 text-slate-200';
+        badge.title = `Live spot synced at ${syncTime} UTC${LIVE_STATE.dexLive ? ' • DEX pools live' : ''} • Filings snapshot: ${snapStr} UTC`;
+        badge.innerHTML = `
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span><strong class="text-emerald-300">Live</strong> SOL $${s.latest_sol_price_usd.toFixed(2)} ${chgHtml}</span>
+          <span class="text-slate-500">•</span>
+          <span class="text-slate-400">Synced ${syncTime} UTC</span>
+        `;
+      } else {
+        badge.className = 'px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300';
+        badge.title = `Automated snapshot generated at ${snapStr} UTC`;
+        badge.textContent = `Snapshot: ${snapStr} UTC • SOL $${s.latest_sol_price_usd.toFixed(2)}`;
+      }
+    }
+
+    function applyLiveMarketData(priceData, dexData) {
+      let updatedAny = false;
+      const solData = priceData?.solana;
+
+      if (solData && Number(solData.usd) > 0) {
+        const livePrice = Number(solData.usd);
+        SNAPSHOT.summary.latest_sol_price_usd = livePrice;
+        if (Number(solData.usd_24h_vol) > 0) {
+          SNAPSHOT.summary.sol_daily_volume_usd = Number(solData.usd_24h_vol);
+        }
+        if (isFinite(Number(solData.usd_24h_change))) {
+          LIVE_STATE.solChange24h = Number(solData.usd_24h_change);
+        }
+        SNAPSHOT.summary.total_value_usd = Number(SNAPSHOT.summary.total_sol_holdings || 0) * livePrice;
+
+        SNAPSHOT.companies.forEach(c => {
+          const newSolVal = Number(c.sol_holdings || 0) * livePrice;
+          c.sol_current_value_usd = newSolVal;
+
+          if (Array.isArray(c.holdings_breakdown) && c.holdings_breakdown.length) {
+            c.holdings_breakdown.forEach(h => {
+              const p = Number(priceData?.[h.coin_id]?.usd);
+              if (isFinite(p) && p > 0 && h.amount != null) {
+                h.current_value_usd = Number(h.amount) * p;
+              }
+            });
+            const newTotal = c.holdings_breakdown.reduce((acc, h) => acc + Number(h.current_value_usd || 0), 0);
+            if (newTotal > 0) {
+              c.total_treasury_value_usd = newTotal;
+              c.holdings_breakdown.forEach(h => {
+                h.share_pct = Number(((Number(h.current_value_usd || 0) / newTotal) * 100).toFixed(1));
+              });
+              const solEntry = c.holdings_breakdown.find(h => h.coin_id === 'solana');
+              if (solEntry) c.sol_share_pct = solEntry.share_pct;
+            }
+          } else if (classifyCompany(c) === 'pure') {
+            c.total_treasury_value_usd = newSolVal;
+          }
+        });
+
+        // Keep right edge of SOL price curve aligned with live spot
+        if (Array.isArray(SNAPSHOT.sol_price_history) && SNAPSHOT.sol_price_history.length) {
+          const todayUtc = new Date().toISOString().slice(0, 10);
+          const lastPt = SNAPSHOT.sol_price_history[SNAPSHOT.sol_price_history.length - 1];
+          if (lastPt.date === todayUtc) {
+            lastPt.price = livePrice;
+          } else if (todayUtc > lastPt.date) {
+            SNAPSHOT.sol_price_history.push({ date: todayUtc, price: livePrice });
+          }
+        }
+        updatedAny = true;
+      }
+
+      if (Array.isArray(dexData?.data) && Array.isArray(SNAPSHOT.solana_dex_pools)) {
+        const poolMap = {};
+        dexData.data.forEach(item => {
+          const addr = (item?.attributes?.address || '').toLowerCase();
+          if (addr) poolMap[addr] = item.attributes;
+        });
+
+        let matchedPools = 0;
+        SNAPSHOT.solana_dex_pools.forEach(p => {
+          const attr = poolMap[(p.pool_address || '').toLowerCase()];
+          if (attr) {
+            const reserve = Number(attr.reserve_in_usd);
+            const vol24 = Number(attr.volume_usd?.h24);
+            if (isFinite(reserve) && reserve > 0) {
+              p.reserve_usd = reserve;
+              matchedPools++;
+            }
+            if (isFinite(vol24) && vol24 >= 0) {
+              p.volume_24h_usd = vol24;
+            }
+          }
+        });
+
+        if (matchedPools > 0) {
+          SNAPSHOT.solana_dex_pools.sort((a, b) => Number(b.reserve_usd || 0) - Number(a.reserve_usd || 0));
+          SNAPSHOT.summary.verified_dex_liquidity_usd = SNAPSHOT.solana_dex_pools.reduce(
+            (sum, p) => sum + Number(p.reserve_usd || 0), 0
+          );
+          LIVE_STATE.dexLive = true;
+          updatedAny = true;
+        }
+      }
+
+      return updatedAny;
+    }
+
+    async function syncLiveData() {
+      if (!SNAPSHOT || isSyncingLive) return;
+      isSyncingLive = true;
+
+      const btn = document.getElementById('syncLiveBtn');
+      const icon = document.getElementById('syncLiveIcon');
+      const text = document.getElementById('syncLiveText');
+
+      btn.disabled = true;
+      icon.classList.add('animate-spin');
+      text.textContent = 'Syncing...';
+
+      try {
+        const coinIds = new Set(['solana']);
+        SNAPSHOT.companies.forEach(c => {
+          (c.holdings_breakdown || []).forEach(h => {
+            if (h.coin_id) coinIds.add(h.coin_id);
+          });
+        });
+
+        const priceUrl = `https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(Array.from(coinIds).join(','))}&vs_currencies=usd&include_24hr_vol=true&include_24hr_change=true`;
+        const poolAddrs = (SNAPSHOT.solana_dex_pools || []).map(p => p.pool_address).filter(Boolean);
+        const dexUrl = poolAddrs.length
+          ? `https://api.geckoterminal.com/api/v2/networks/solana/pools/multi/${poolAddrs.join(',')}`
+          : null;
+
+        const [snapRes, priceRes, dexRes] = await Promise.allSettled([
+          fetchJsonWithTimeout(`./snapshot.json?t=${Date.now()}`, 8000),
+          fetchJsonWithTimeout(priceUrl, 10000),
+          dexUrl ? fetchJsonWithTimeout(dexUrl, 10000) : Promise.resolve(null)
+        ]);
+
+        if (snapRes.status === 'fulfilled' && snapRes.value?.summary) {
+          SNAPSHOT = snapRes.value;
+        }
+
+        const priceData = priceRes.status === 'fulfilled' ? priceRes.value : null;
+        const dexData = dexRes.status === 'fulfilled' ? dexRes.value : null;
+        const ok = applyLiveMarketData(priceData, dexData);
+
+        if (!ok) {
+          throw new Error('Live API unavailable or rate-limited');
+        }
+
+        LIVE_STATE.active = true;
+        LIVE_STATE.syncedAt = new Date();
+        renderAll();
+
+        // Keep open company drawer updated too
+        const drawerOpen = !document.getElementById('drawerBackdrop').classList.contains('hidden');
+        if (drawerOpen && window._activeDrawerCompanyId) {
+          openDrawer(window._activeDrawerCompanyId);
+        }
+
+        text.textContent = 'Synced ✓';
+        btn.classList.add('border-emerald-500/60', 'text-emerald-300');
+        setTimeout(() => {
+          text.textContent = 'Sync Live';
+          btn.classList.remove('border-emerald-500/60', 'text-emerald-300');
+        }, 2600);
+      } catch (err) {
+        console.warn('Live sync fallback to snapshot:', err);
+        text.textContent = 'Rate limited';
+        btn.classList.add('border-amber-500/50', 'text-amber-300');
+        setTimeout(() => {
+          text.textContent = 'Sync Live';
+          btn.classList.remove('border-amber-500/50', 'text-amber-300');
+        }, 2800);
+      } finally {
+        icon.classList.remove('animate-spin');
+        btn.disabled = false;
+        isSyncingLive = false;
+      }
+    }
+
+    function renderAll() {
       const solTxCount = SNAPSHOT.transactions.filter(t => t.coin_id === 'solana').length;
 
-      document.getElementById('snapshotBadge').textContent = `Snapshot: ${dt.toUTCString().slice(5, 22)} UTC • SOL $${s.latest_sol_price_usd.toFixed(2)}`;
+      updateHeaderBadge();
       document.getElementById('compCountBadge').textContent = SNAPSHOT.companies.length;
       document.getElementById('txCountBadge').textContent = `${solTxCount} SOL • ${SNAPSHOT.transactions.length} All`;
 
@@ -524,7 +746,6 @@
       setupMultiAssetRotation();
       renderCompaniesTable();
       renderTapeTable();
-      bindEvents();
     }
 
     function getRecentSolFlow(days) {
@@ -557,7 +778,7 @@
         {
           label: 'Corporate Treasury Value',
           value: fmtUSD(s.total_value_usd),
-          sub: `At $${s.latest_sol_price_usd.toFixed(2)} / SOL`,
+          sub: `At $${s.latest_sol_price_usd.toFixed(2)} / SOL${LIVE_STATE.active ? ' (Live)' : ''}`,
           accent: 'text-white'
         },
         {
@@ -627,6 +848,8 @@
 
     function populateHeroDropdown() {
       const sel = document.getElementById('heroCompanySelect');
+      const prevVal = sel.value || 'ALL';
+      sel.innerHTML = '<option value="ALL">All Companies (SOL Filings)</option>';
       SNAPSHOT.companies.forEach(c => {
         const opt = document.createElement('option');
         const st = classifyCompany(c) === 'exited' ? ' [Exited]' : '';
@@ -634,6 +857,9 @@
         opt.textContent = `${c.name} (${c.symbol})${st}${c.sol_avg_entry_usd ? ` — Est $${c.sol_avg_entry_usd}` : ''}`;
         sel.appendChild(opt);
       });
+      if (Array.from(sel.options).some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      }
     }
 
     function findClosestDate(targetDate, sortedDates) {
@@ -880,7 +1106,7 @@
     function setupStressTest() {
       const live = Math.round(SNAPSHOT.summary.latest_sol_price_usd);
       const slider = document.getElementById('solPriceSlider');
-      slider.value = live;
+      slider.value = Math.min(350, Math.max(15, live));
       updateStressTest(SNAPSHOT.summary.latest_sol_price_usd);
     }
 
@@ -1018,6 +1244,17 @@
       document.getElementById('inlineDays').textContent = globalDaysAt10Pct.toFixed(1);
       document.getElementById('inlineDexLiq').textContent = fmtUSD(s.verified_dex_liquidity_usd);
 
+      const dexLabel = document.getElementById('dexSourceLabel');
+      if (dexLabel) {
+        if (LIVE_STATE.dexLive) {
+          dexLabel.className = 'text-[11px] text-emerald-400 font-medium';
+          dexLabel.textContent = 'Live GeckoTerminal • Canonical mint filter';
+        } else {
+          dexLabel.className = 'text-[11px] text-slate-400';
+          dexLabel.textContent = 'Canonical mint filter';
+        }
+      }
+
       document.getElementById('liqMetrics').innerHTML = `
         <div class="p-3.5 rounded-xl bg-slate-900/80 border border-sky-500/30">
           <div class="text-[11px] text-sky-300 font-medium">Primary: Global Exit Time (CEX + DEX)</div>
@@ -1049,8 +1286,13 @@
     function setupMultiAssetRotation() {
       const multis = SNAPSHOT.companies.filter(c => classifyCompany(c) === 'multi');
       const sel = document.getElementById('multiCompanySelect');
+      const prevVal = sel.value;
       sel.innerHTML = multis.map(c => `<option value="${c.id}">${c.name} (${c.sol_share_pct}% SOL)</option>`).join('');
-      if (multis.length) renderMultiAssetCompany(multis[0].id);
+      if (multis.length) {
+        const chosen = multis.some(m => m.id === prevVal) ? prevVal : multis[0].id;
+        sel.value = chosen;
+        renderMultiAssetCompany(chosen);
+      }
     }
 
     function renderMultiAssetCompany(cid) {
@@ -1364,6 +1606,8 @@
     }
 
     function bindEvents() {
+      document.getElementById('syncLiveBtn').onclick = syncLiveData;
+
       document.getElementById('tabWhereBought').onclick = () => {
         activeHeroTab = 'where';
         document.getElementById('tabWhereBought').className = 'hero-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
