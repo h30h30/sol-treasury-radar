@@ -1,0 +1,1588 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolTreasury Radar — Solana Corporate Treasury Analytics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    body { background: #070b14; color: #e2e8f0; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    .glass { background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.14); backdrop-filter: blur(10px); }
+    .sol-grad { background: linear-gradient(90deg, #9945FF 0%, #14F195 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    input[type="range"] { accent-color: #14F195; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070b14]/90 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-emerald-400 flex items-center justify-center font-black text-slate-950 text-sm shrink-0">ST</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">SolTreasury <span class="sol-grad">Radar</span></h1>
+          <p class="text-[11px] sm:text-xs text-slate-400">Corporate Solana Treasury & Onchain Liquidity Intelligence</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span id="snapshotBadge" class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">Loading snapshot...</span>
+        <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener"
+           class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20 transition font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Data powered by CoinGecko API
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="appRoot" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Error / Loading banner -->
+    <div id="statusBanner" class="glass rounded-2xl p-6 text-center text-slate-300">
+      Loading <code class="text-emerald-400">snapshot.json</code>...
+    </div>
+
+    <!-- Main Dashboard Content -->
+    <div id="dashboardContent" class="hidden space-y-6">
+
+      <!-- KPI Strip -->
+      <section id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></section>
+
+      <!-- Auto-Generated Data Brief -->
+      <section class="glass rounded-2xl p-4 sm:p-5 border-l-4 border-l-emerald-400">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Automated Treasury Brief</span>
+          <span class="text-[11px] text-slate-400">All figures linked to CoinGecko API disclosures • Market data only</span>
+        </div>
+        <p id="autoBrief" class="text-sm text-slate-200 leading-relaxed"></p>
+      </section>
+
+      <!-- HERO ANALYTICS CARD -->
+      <section id="heroCard" class="glass rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+            <button id="tabWhereBought" class="hero-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              Where They Bought (Price vs Filings)
+            </button>
+            <button id="tabGrowth" class="hero-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">
+              Accumulation & Adoption Over Time
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Controls for Tab 1 -->
+            <div id="whereControls" class="flex flex-wrap items-center gap-2">
+              <select id="heroCompanySelect" class="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg px-2.5 py-1.5 max-w-[240px] focus:outline-none focus:border-emerald-400">
+                <option value="ALL">All Companies (SOL Filings)</option>
+              </select>
+              <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-[11px]">
+                <button id="plotMarketBtn" class="px-2 py-1 rounded bg-slate-800 text-emerald-300 font-semibold" title="Plot every filing dot on the SOL daily market close on the filing date">Market Curve</button>
+                <button id="plotEntryBtn" class="px-2 py-1 rounded text-slate-400 hover:text-white" title="Plot dots at reported entry price where disclosed (highlights OTC discounts & batch reporting)">Disclosed Entry</button>
+              </div>
+            </div>
+            <!-- Controls for Tab 2 -->
+            <div id="growthRangeBtns" class="hidden items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-xs">
+              <button data-days="90" class="range-btn px-2 py-1 rounded text-slate-400 hover:text-white">90D</button>
+              <button data-days="365" class="range-btn px-2 py-1 rounded text-slate-400 hover:text-white">1Y</button>
+              <button data-days="9999" class="range-btn px-2 py-1 rounded bg-slate-800 text-emerald-300 font-semibold">ALL</button>
+            </div>
+            <button id="exportHeroBtn" data-export-ignore="true" data-html2canvas-ignore="true" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 text-xs font-semibold transition">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+              <span>Download Chart</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="heroSubtitle" class="text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2"></div>
+
+        <div class="relative h-[320px] sm:h-[370px] w-full">
+          <canvas id="heroChart"></canvas>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/70 text-[11px] text-slate-400">
+          <span id="heroFootnote"></span>
+          <span>Data powered by CoinGecko API • SolTreasury Radar</span>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE LAB (2 COLUMNS) -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- LEFT: Stress Test + mNAV -->
+        <div id="leftLabCard" class="glass rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Breakeven Stress-Test & mNAV</h2>
+              <p class="text-xs text-slate-400">Simulate SOL price impact on disclosed cost-basis treasuries</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-xs">
+                <button id="labStressBtn" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-semibold">Stress Test</button>
+                <button id="labMnavBtn" class="px-2.5 py-1 rounded text-slate-400 hover:text-white">mNAV Spread</button>
+              </div>
+              <button id="exportLeftLabBtn" data-export-ignore="true" data-html2canvas-ignore="true" title="Download chart as PNG" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 text-xs font-semibold transition"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg><span>Download Chart</span></button>
+            </div>
+          </div>
+
+          <!-- Sub-panel A: Stress Test -->
+          <div id="stressPanel" class="space-y-3.5">
+            <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-300 font-medium">Simulated SOL Price</span>
+                <div class="flex items-center gap-2">
+                  <span id="simPriceDisplay" class="text-xl font-black text-emerald-400">$60.36</span>
+                  <button id="resetSimBtn" data-export-ignore="true" data-html2canvas-ignore="true" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:text-white">Reset Live</button>
+                </div>
+              </div>
+              <input id="solPriceSlider" type="range" min="15" max="350" step="1" value="60" class="w-full cursor-pointer" />
+              <div class="flex justify-between text-[11px] text-slate-500">
+                <span>$15</span><span>$100</span><span>$200</span><span>$350</span>
+              </div>
+              <div id="simSummaryStats" class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-center"></div>
+            </div>
+
+            <!-- All 8 companies visible cleanly without scroll clipping -->
+            <div id="breakevenBars" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <p class="text-[11px] text-slate-500">
+              Est. breakeven = disclosed total entry cost ÷ current SOL held (partial sales may shift exact realized basis). 16 companies do not disclose cost basis and are excluded rather than estimated.
+            </p>
+          </div>
+
+          <!-- Sub-panel B: mNAV -->
+          <div id="mnavPanel" class="hidden space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-slate-400">
+                Dashed line = <strong class="text-amber-300">1.0x Par</strong>. Below 1.0x = discount to treasury value.
+              </span>
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
+                <input id="mnavOutlierToggle" type="checkbox" class="accent-purple-400 rounded" />
+                <span>Include Outliers (&gt;15x)</span>
+              </label>
+            </div>
+            <div class="relative h-[320px] w-full">
+              <canvas id="mnavChart"></canvas>
+            </div>
+            <p id="mnavUndisclosedNote" class="text-[11px] text-slate-500 leading-relaxed"></p>
+          </div>
+
+          <div class="mt-auto pt-2 border-t border-slate-800/70 flex items-center justify-between text-[10px] text-slate-500">
+            <span>SolTreasury Radar</span>
+            <span>Data powered by CoinGecko API</span>
+          </div>
+        </div>
+
+        <!-- RIGHT: Exit Liquidity (CEX + Solana DEX) + Multi-Asset Rotation -->
+        <div id="rightLabCard" class="glass rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Exit Liquidity & Multi-Asset Rotation</h2>
+              <p class="text-xs text-slate-400">Global exit capacity vs Solana onchain DEX benchmark</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-xs">
+                <button id="labLiqBtn" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-semibold">Exit Depth</button>
+                <button id="labRotBtn" class="px-2.5 py-1 rounded text-slate-400 hover:text-white">Multi-Asset</button>
+              </div>
+              <button id="exportRightLabBtn" data-export-ignore="true" data-html2canvas-ignore="true" title="Download chart as PNG" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 text-xs font-semibold transition"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg><span>Download Chart</span></button>
+            </div>
+          </div>
+
+          <!-- Sub-panel A: Liquidity -->
+          <div id="liqPanel" class="space-y-4">
+            <div id="liqMetrics" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <div class="p-3 rounded-xl bg-slate-900/50 border border-slate-800/80 text-[11px] text-slate-400 leading-relaxed">
+              <strong class="text-slate-200">Why both metrics matter:</strong> Public companies execute large blocks via CEX/OTC desks (~<span id="inlineDays"></span> days at 10% global daily volume), whereas verified Solana onchain SOL/stablecoin pools hold only <span id="inlineDexLiq" class="text-emerald-300 font-medium"></span> — illustrating why corporate treasuries cannot unwind directly on spot DEXs without severe slippage.
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-200">Verified Solana Onchain Pools (SOL/USDC & SOL/USDT)</span>
+                <span class="text-[11px] text-slate-400">Canonical mint filter</span>
+              </div>
+              <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-900/90 text-slate-400">
+                    <tr>
+                      <th class="px-3 py-2">Pool / DEX</th>
+                      <th class="px-3 py-2 text-right">Reserve (USD)</th>
+                      <th class="px-3 py-2 text-right">24h Volume</th>
+                      <th class="px-3 py-2 text-right">Verify</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dexPoolsTbody" class="divide-y divide-slate-800/70"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel B: Multi-Asset Rotation -->
+          <div id="rotPanel" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="multiCompanySelect" class="text-xs text-slate-300 font-medium">Active Multi-Asset Treasury:</label>
+              <select id="multiCompanySelect" class="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg px-2.5 py-1.5 max-w-[260px] focus:outline-none focus:border-emerald-400"></select>
+            </div>
+            <div id="multiSplitBar" class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2"></div>
+            <div class="relative h-[230px] w-full">
+              <canvas id="rotChart"></canvas>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              Only active multi-asset companies (&lt;90% SOL weight and &gt;0 SOL held) are listed above. Exited treasuries are tracked in the main table.
+            </p>
+          </div>
+
+          <div class="mt-auto pt-2 border-t border-slate-800/70 flex items-center justify-between text-[10px] text-slate-500">
+            <span>SolTreasury Radar</span>
+            <span>Data powered by CoinGecko API</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- COMPANIES TABLE & UNIFIED TRANSACTION TAPE -->
+      <section class="glass rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+              <button id="tabCompanies" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                Treasuries (<span id="compCountBadge">24</span>)
+              </button>
+              <button id="tabTape" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">
+                Unified Filing Tape (<span id="txCountBadge">0</span>)
+              </button>
+            </div>
+            <button id="exportCsvBtn" title="Download current table view as CSV" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold transition">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+              <span>Download CSV</span>
+            </button>
+          </div>
+
+          <div id="companyFilters" class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button data-filter="all" class="cfilter px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-300 font-medium">All</button>
+            <button data-filter="pure" class="cfilter px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white">Pure-Play (≥90%)</button>
+            <button data-filter="multi" class="cfilter px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white">Multi-Asset</button>
+            <button data-filter="exited" class="cfilter px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white">Exited (0 SOL)</button>
+            <button data-filter="cost" class="cfilter px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white">Disclosed Cost</button>
+            <button data-filter="discount" class="cfilter px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white">mNAV &lt; 1x</button>
+            <input id="companySearch" type="text" placeholder="Search name or ticker..."
+                   class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-emerald-400" />
+          </div>
+
+          <div id="tapeFilters" class="hidden flex-wrap items-center gap-2 text-xs">
+            <button data-coin="solana" class="tcoin px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-300 font-medium">SOL Only</button>
+            <button data-coin="all" class="tcoin px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white">All Coins</button>
+            <select id="tapeTypeSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200">
+              <option value="all">Buy & Sell</option>
+              <option value="buy">Buys Only</option>
+              <option value="sell">Sells Only</option>
+            </select>
+            <input id="tapeSearch" type="text" placeholder="Filter company..."
+                   class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+
+        <!-- Companies Table -->
+        <div id="companiesWrap" class="overflow-x-auto">
+          <table class="w-full text-xs text-left min-w-[820px]">
+            <thead class="text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2.5 px-3">#</th>
+                <th class="py-2.5 px-3">Company</th>
+                <th class="py-2.5 px-3 text-right">SOL Holdings</th>
+                <th class="py-2.5 px-3 text-right">SOL Value</th>
+                <th class="py-2.5 px-3 text-right" title="Total disclosed entry cost ÷ current SOL held">Est. Avg Cost / PnL</th>
+                <th class="py-2.5 px-3 text-right">mNAV</th>
+                <th class="py-2.5 px-3">Status & Portfolio Split</th>
+                <th class="py-2.5 px-3 text-right">Exit Days (10% Vol)</th>
+              </tr>
+            </thead>
+            <tbody id="companiesTbody" class="divide-y divide-slate-800/60"></tbody>
+          </table>
+        </div>
+
+        <!-- Unified Tape Table -->
+        <div id="tapeWrap" class="hidden overflow-x-auto max-h-[520px] overflow-y-auto">
+          <table class="w-full text-xs text-left min-w-[760px]">
+            <thead class="text-slate-400 border-b border-slate-800 sticky top-0 bg-[#0d1424]">
+              <tr>
+                <th class="py-2.5 px-3">Date</th>
+                <th class="py-2.5 px-3">Company</th>
+                <th class="py-2.5 px-3">Asset</th>
+                <th class="py-2.5 px-3">Action</th>
+                <th class="py-2.5 px-3 text-right">Net Change</th>
+                <th class="py-2.5 px-3 text-right">Balance After</th>
+                <th class="py-2.5 px-3 text-right">Disclosed Entry</th>
+                <th class="py-2.5 px-3 text-right">Source Filing</th>
+              </tr>
+            </thead>
+            <tbody id="tapeTbody" class="divide-y divide-slate-800/60"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Footer & Methodology + Builder Info -->
+      <footer class="glass rounded-2xl p-4 sm:p-5 text-[11px] text-slate-400 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="space-y-1 max-w-3xl">
+            <div class="font-semibold text-slate-300">Methodology & Transparency</div>
+            <p class="leading-relaxed">
+              Classification: <strong class="text-emerald-300">Pure-Play</strong> (active &ge;90% SOL weight), <strong class="text-purple-300">Multi-Asset</strong> (active &lt;90% SOL weight), <strong class="text-rose-300">Exited</strong> (0 SOL currently held).
+              Supply share reflects circulating supply from CoinGecko's aggregate treasury endpoint. Undisclosed cost basis and mNAV values are explicitly labeled rather than estimated. Informational analytics only — not financial advice.
+            </p>
+          </div>
+          <div class="text-left sm:text-right space-y-1 shrink-0">
+            <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener" class="text-emerald-300 hover:underline font-semibold block">
+              Data powered by CoinGecko API ↗
+            </a>
+            <span class="text-slate-500 block">SolTreasury Radar • Solana Analytics</span>
+          </div>
+        </div>
+        <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs text-slate-300">
+            <span class="text-slate-500">Built by</span>
+            <span class="font-semibold text-white">@h355i</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <a href="https://x.com/h355i" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-600 text-slate-200 hover:text-white transition">
+              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <span>X ↗</span>
+            </a>
+            <a href="https://t.me/h355i" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-sky-500/50 text-slate-200 hover:text-sky-300 transition">
+              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+              <span>Telegram ↗</span>
+            </a>
+            <a href="https://link3.to/JMp7ahBv" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 transition">
+              <svg class="w-3.5 h-3.5 fill-none stroke-current stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 0 0-5.656 0l-4 4a4 4 0 1 0 5.656 5.656l1.102-1.101m-.758-4.899a4 4 0 0 0 5.656 0l4-4a4 4 0 0 0-5.656-5.656l-1.1 1.1"/></svg>
+              <span>Link3 ↗</span>
+            </a>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- Slide-over Company Drawer -->
+  <div id="drawerBackdrop" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm hidden"></div>
+  <aside id="companyDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-xl bg-[#0b1120] border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-200 overflow-y-auto p-5 sm:p-6 space-y-5">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h3 id="drawerTitle" class="text-lg font-bold text-white"></h3>
+          <span id="drawerSymbol" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300"></span>
+          <span id="drawerStatusBadge" class="text-[10px] px-2 py-0.5 rounded font-semibold"></span>
+        </div>
+        <div id="drawerLinks" class="flex items-center gap-3 mt-1 text-xs text-emerald-400"></div>
+      </div>
+      <button id="closeDrawerBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs shrink-0">Close ✕</button>
+    </div>
+
+    <div id="drawerStats" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+    <div id="drawerChartCard" class="space-y-2 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+      <div class="flex items-center justify-between">
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">SOL Holdings History</h4>
+        <button id="exportDrawerChartBtn" data-export-ignore="true" data-html2canvas-ignore="true" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 text-[11px] font-semibold transition"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg><span>Download Chart</span></button>
+      </div>
+      <div class="relative h-[190px] w-full">
+        <canvas id="drawerChart"></canvas>
+      </div>
+      <div class="flex justify-between text-[10px] text-slate-500 pt-1">
+        <span id="drawerChartLabel">SolTreasury Radar</span>
+        <span>Data powered by CoinGecko API</span>
+      </div>
+    </div>
+
+    <div id="drawerBreakdownWrap" class="space-y-2">
+      <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Treasury Portfolio Breakdown</h4>
+      <div id="drawerBreakdown" class="space-y-1.5"></div>
+    </div>
+
+    <div class="space-y-2">
+      <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Company Filings & Transactions</h4>
+      <div id="drawerTxs" class="space-y-2"></div>
+    </div>
+  </aside>
+
+  <script>
+    let SNAPSHOT = null;
+    let heroChartInst = null;
+    let mnavChartInst = null;
+    let rotChartInst = null;
+    let drawerChartInst = null;
+
+    let activeHeroTab = 'where';
+    let wherePlotMode = 'market'; // 'market' | 'disclosed'
+    let growthDays = 9999;
+    let companyFilter = 'all';
+    let tapeCoinFilter = 'solana';
+    let showMnavOutliers = false;
+
+    const fmtNum = (n, d = 0) => n == null || isNaN(n) ? 'Undisclosed' : Number(n).toLocaleString('en-US', { maximumFractionDigits: d });
+    const fmtUSD = (n) => {
+      if (n == null || isNaN(n)) return 'Undisclosed';
+      const abs = Math.abs(n);
+      const sign = n < 0 ? '-' : '';
+      if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(2)}B`;
+      if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
+      if (abs >= 1e3) return `${sign}$${(abs / 1e3).toFixed(1)}K`;
+      return `${sign}$${abs.toFixed(2)}`;
+    };
+    const fmtSOL = (n) => {
+      if (n == null || isNaN(n)) return '—';
+      const abs = Math.abs(n);
+      const sign = n < 0 ? '-' : '';
+      if (abs >= 1e6) return `${sign}${(abs / 1e6).toFixed(2)}M SOL`;
+      if (abs >= 1e3) return `${sign}${(abs / 1e3).toFixed(1)}K SOL`;
+      return `${sign}${Number(abs).toLocaleString('en-US', { maximumFractionDigits: 1 })} SOL`;
+    };
+
+    // Unified, consistent 3-way classification
+    function classifyCompany(c) {
+      if (!c || Number(c.sol_holdings || 0) <= 0) return 'exited';
+      if (Number(c.sol_share_pct || 0) >= 90) return 'pure';
+      return 'multi';
+    }
+
+    // Custom Chart.js plugin for mNAV 1.0x reference line + right-side value labels
+    const mnavOverlayPlugin = {
+      id: 'mnavOverlay',
+      afterDatasetsDraw(chart) {
+        const { ctx, chartArea: { top, bottom, right }, scales: { x } } = chart;
+        // 1. Draw 1.0x reference line
+        const x1 = x.getPixelForValue(1.0);
+        if (x1 >= chart.chartArea.left && x1 <= right) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+          ctx.moveTo(x1, top);
+          ctx.lineTo(x1, bottom);
+          ctx.stroke();
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = 'bold 10px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('1.0x Par', x1, top - 6);
+          ctx.restore();
+        }
+        // 2. Draw exact multiple labels next to bars
+        const meta = chart.getDatasetMeta(0);
+        ctx.save();
+        ctx.font = '600 11px ui-monospace, SFMono-Regular, monospace';
+        ctx.textBaseline = 'middle';
+        meta.data.forEach((bar, i) => {
+          const val = chart.data.datasets[0].data[i];
+          ctx.fillStyle = val < 1 ? '#6ee7b7' : '#d8b4fe';
+          ctx.textAlign = 'left';
+          ctx.fillText(`${val.toFixed(2)}x`, bar.x + 6, bar.y);
+        });
+        ctx.restore();
+      }
+    };
+
+    async function init() {
+      try {
+        const res = await fetch('./snapshot.json');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        SNAPSHOT = await res.json();
+        document.getElementById('statusBanner').classList.add('hidden');
+        document.getElementById('dashboardContent').classList.remove('hidden');
+        renderAll();
+      } catch (err) {
+        document.getElementById('statusBanner').innerHTML = `
+          <p class="text-rose-400 font-semibold mb-2">Could not load snapshot.json (${err.message})</p>
+          <p class="text-xs text-slate-400">Run <code class="text-emerald-300">python -m http.server 8000</code> inside <code class="text-slate-200">sol-treasury-radar</code> and open <code class="text-emerald-300">http://localhost:8000</code>.</p>
+        `;
+      }
+    }
+
+    function renderAll() {
+      const s = SNAPSHOT.summary;
+      const dt = new Date(SNAPSHOT.generated_at_utc);
+      const solTxCount = SNAPSHOT.transactions.filter(t => t.coin_id === 'solana').length;
+
+      document.getElementById('snapshotBadge').textContent = `Snapshot: ${dt.toUTCString().slice(5, 22)} UTC • SOL $${s.latest_sol_price_usd.toFixed(2)}`;
+      document.getElementById('compCountBadge').textContent = SNAPSHOT.companies.length;
+      document.getElementById('txCountBadge').textContent = `${solTxCount} SOL • ${SNAPSHOT.transactions.length} All`;
+
+      renderKPIs();
+      renderAutoBrief();
+      populateHeroDropdown();
+      renderHeroChart();
+      setupStressTest();
+      renderMnavChart();
+      renderExitLiquidity();
+      setupMultiAssetRotation();
+      renderCompaniesTable();
+      renderTapeTable();
+      bindEvents();
+    }
+
+    function getRecentSolFlow(days) {
+      const cutoff = Date.now() - days * 86400000;
+      const txs = SNAPSHOT.transactions.filter(t => t.coin_id === 'solana' && (t.timestamp_ms || 0) >= cutoff);
+      const net = txs.reduce((acc, t) => acc + (t.net_change || 0), 0);
+      const buys = txs.filter(t => (t.net_change || 0) > 0).sort((a, b) => b.net_change - a.net_change);
+      const sells = txs.filter(t => (t.net_change || 0) < 0).sort((a, b) => a.net_change - b.net_change);
+      return { net, count: txs.length, biggestBuy: buys[0] || null, biggestSell: sells[0] || null };
+    }
+
+    function renderKPIs() {
+      const s = SNAPSHOT.summary;
+      const activeCompanies = SNAPSHOT.companies.filter(c => classifyCompany(c) !== 'exited');
+      const pureCount = SNAPSHOT.companies.filter(c => classifyCompany(c) === 'pure').length;
+      const multiCount = SNAPSHOT.companies.filter(c => classifyCompany(c) === 'multi').length;
+      const exitedCount = SNAPSHOT.companies.filter(c => classifyCompany(c) === 'exited').length;
+
+      const top3Sol = activeCompanies.slice(0, 3).reduce((a, c) => a + c.sol_holdings, 0);
+      const top3Pct = s.total_sol_holdings ? (top3Sol / s.total_sol_holdings) * 100 : 0;
+      const flow90 = getRecentSolFlow(90);
+
+      const cards = [
+        {
+          label: 'Total Corporate SOL',
+          value: fmtSOL(s.total_sol_holdings),
+          sub: `${Number(s.market_cap_dominance_pct || 0).toFixed(2)}% SOL mcap • ${s.governments_count} Governments`,
+          accent: 'text-emerald-400'
+        },
+        {
+          label: 'Corporate Treasury Value',
+          value: fmtUSD(s.total_value_usd),
+          sub: `At $${s.latest_sol_price_usd.toFixed(2)} / SOL`,
+          accent: 'text-white'
+        },
+        {
+          label: 'Top-3 Concentration',
+          value: `${top3Pct.toFixed(1)}%`,
+          sub: `Held by ${activeCompanies.slice(0, 3).map(c => c.symbol.split('.')[0]).join(', ')}`,
+          accent: 'text-purple-300'
+        },
+        {
+          label: 'Active / Exited Status',
+          value: `${activeCompanies.length} Active • ${exitedCount} Exited`,
+          sub: `${pureCount} Pure-Play (≥90%) • ${multiCount} Multi-Asset`,
+          accent: 'text-sky-300'
+        },
+        {
+          label: '90-Day Net SOL Flow',
+          value: `${flow90.net >= 0 ? '+' : ''}${fmtSOL(flow90.net)}`,
+          sub: `Across ${flow90.count} disclosed SOL filings`,
+          accent: flow90.net >= 0 ? 'text-emerald-400' : 'text-rose-400'
+        }
+      ];
+
+      document.getElementById('kpiGrid').innerHTML = cards.map(c => `
+        <div class="glass rounded-2xl p-4">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">${c.label}</div>
+          <div class="text-lg sm:text-xl font-black mt-1 ${c.accent}">${c.value}</div>
+          <div class="text-[11px] text-slate-400 mt-1 truncate">${c.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderAutoBrief() {
+      const s = SNAPSHOT.summary;
+      const solPrice = s.latest_sol_price_usd;
+      const activeCompanies = SNAPSHOT.companies.filter(c => classifyCompany(c) !== 'exited');
+      const exitedCount = SNAPSHOT.companies.length - activeCompanies.length;
+
+      const disclosed = activeCompanies.filter(c => c.sol_avg_entry_usd != null);
+      const underwater = disclosed.filter(c => c.sol_avg_entry_usd > solPrice);
+      const discountMnav = activeCompanies.filter(c => c.m_nav != null && c.m_nav < 1);
+      const globalExitDays = s.sol_daily_volume_usd > 0 ? (s.total_value_usd / (s.sol_daily_volume_usd * 0.10)).toFixed(1) : '—';
+      const dexRatio = s.verified_dex_liquidity_usd > 0 ? (s.total_value_usd / s.verified_dex_liquidity_usd).toFixed(1) : '—';
+
+      const flow90 = getRecentSolFlow(90);
+      const fmtMove = (tx, label) => {
+        if (!tx) return '';
+        const isExit = tx.balance_after === 0 && tx.net_change < 0;
+        const link = tx.source_url
+          ? `<a href="${tx.source_url}" target="_blank" class="underline text-sky-300 hover:text-sky-200">${tx.date} filing ↗</a>`
+          : tx.date;
+        const amtCls = tx.net_change >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        const suffix = isExit ? ' (full exit to 0 SOL)' : '';
+        return `${label}: <strong class="text-white">${tx.company_name}</strong> <strong class="${amtCls}">${tx.net_change >= 0 ? '+' : ''}${fmtSOL(tx.net_change)}</strong>${suffix} (${link})`;
+      };
+
+      const moves = [
+        fmtMove(flow90.biggestSell, 'Largest 90d sell'),
+        fmtMove(flow90.biggestBuy, 'Largest 90d buy')
+      ].filter(Boolean).join(' • ');
+
+      document.getElementById('autoBrief').innerHTML = `
+        <strong class="text-white">${activeCompanies.length}</strong> active public companies (${exitedCount} exited, 0 governments) hold <strong class="text-white">${fmtSOL(s.total_sol_holdings)}</strong> (${fmtUSD(s.total_value_usd)}) — taking an estimated <strong class="text-sky-300">${globalExitDays} days</strong> to unwind at 10% of global daily volume (and <strong class="text-purple-300">${dexRatio}x</strong> verified Solana spot DEX depth).
+        Among the <strong class="text-white">${disclosed.length}</strong> active companies disclosing cost basis, <strong class="text-rose-300">${underwater.length} of ${disclosed.length}</strong> are below estimated breakeven at $${solPrice.toFixed(2)} SOL, while <strong class="text-emerald-300">${discountMnav.length}</strong> active disclosed-mNAV companies trade below 1.0x treasury value.
+        ${moves ? `<span class="block mt-1.5 text-xs text-slate-300">${moves}.</span>` : ''}
+      `;
+    }
+
+    function populateHeroDropdown() {
+      const sel = document.getElementById('heroCompanySelect');
+      SNAPSHOT.companies.forEach(c => {
+        const opt = document.createElement('option');
+        const st = classifyCompany(c) === 'exited' ? ' [Exited]' : '';
+        opt.value = c.id;
+        opt.textContent = `${c.name} (${c.symbol})${st}${c.sol_avg_entry_usd ? ` — Est $${c.sol_avg_entry_usd}` : ''}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function findClosestDate(targetDate, sortedDates) {
+      if (!sortedDates.length) return null;
+      if (sortedDates.includes(targetDate)) return targetDate;
+      let lo = 0, hi = sortedDates.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (sortedDates[mid] < targetDate) lo = mid + 1;
+        else hi = mid;
+      }
+      return sortedDates[lo];
+    }
+
+    function renderHeroChart() {
+      const ctx = document.getElementById('heroChart').getContext('2d');
+      if (heroChartInst) heroChartInst.destroy();
+
+      if (activeHeroTab === 'where') {
+        document.getElementById('whereControls').classList.remove('hidden');
+        document.getElementById('whereControls').classList.add('flex');
+        document.getElementById('growthRangeBtns').classList.add('hidden');
+        document.getElementById('growthRangeBtns').classList.remove('flex');
+
+        const selectedId = document.getElementById('heroCompanySelect').value;
+        const priceHist = SNAPSHOT.sol_price_history;
+        const labels = priceHist.map(p => p.date);
+        const priceMap = Object.fromEntries(priceHist.map(p => [p.date, p.price]));
+
+        const solTxs = SNAPSHOT.transactions.filter(t =>
+          t.coin_id === 'solana' &&
+          t.date &&
+          t.date >= labels[0] &&
+          (selectedId === 'ALL' || t.company_id === selectedId)
+        );
+
+        const buyPts = [];
+        const sellPts = [];
+        let divergentCount = 0;
+
+        solTxs.forEach(t => {
+          const xDate = findClosestDate(t.date, labels);
+          if (!xDate) return;
+          const mktPrice = priceMap[xDate];
+          const hasEntry = t.avg_entry_usd != null && t.avg_entry_usd > 0;
+          const diverges = hasEntry && mktPrice > 0 && (Math.abs(t.avg_entry_usd - mktPrice) / mktPrice > 0.35);
+          if (diverges) divergentCount++;
+
+          const yVal = (wherePlotMode === 'disclosed' && hasEntry) ? t.avg_entry_usd : mktPrice;
+          const pt = { x: xDate, y: yVal, tx: t, mktPrice, hasEntry, diverges };
+          if ((t.net_change || 0) >= 0) buyPts.push(pt);
+          else sellPts.push(pt);
+        });
+
+        const datasets = [
+          {
+            label: 'SOL Daily Price (USD)',
+            data: priceHist.map(p => p.price),
+            borderColor: '#94a3b8',
+            backgroundColor: 'rgba(148,163,184,0.06)',
+            borderWidth: 1.8,
+            pointRadius: 0,
+            fill: true,
+            tension: 0.2,
+            order: 3
+          },
+          {
+            type: 'scatter',
+            label: `Corporate Buys (${buyPts.length})`,
+            data: buyPts,
+            backgroundColor: 'rgba(20, 241, 149, 0.86)',
+            borderColor: ctx => (wherePlotMode === 'disclosed' && ctx.raw?.diverges) ? '#f59e0b' : '#064e3b',
+            borderWidth: ctx => (wherePlotMode === 'disclosed' && ctx.raw?.diverges) ? 2.5 : 1.3,
+            pointRadius: ctx => {
+              const ch = Math.abs(ctx.raw?.tx?.net_change || 0);
+              return Math.min(11, Math.max(4.5, Math.log10(ch + 10) * 1.6));
+            },
+            order: 1
+          },
+          {
+            type: 'scatter',
+            label: `Corporate Sells (${sellPts.length})`,
+            data: sellPts,
+            backgroundColor: 'rgba(251, 113, 133, 0.9)',
+            borderColor: '#4c0519',
+            borderWidth: 1.5,
+            pointRadius: ctx => {
+              const ch = Math.abs(ctx.raw?.tx?.net_change || 0);
+              return Math.min(11, Math.max(4.5, Math.log10(ch + 10) * 1.6));
+            },
+            order: 1
+          }
+        ];
+
+        const compObj = SNAPSHOT.companies.find(c => c.id === selectedId);
+        if (compObj && compObj.sol_avg_entry_usd) {
+          datasets.push({
+            label: `${compObj.name} Est. Avg Cost ($${compObj.sol_avg_entry_usd})`,
+            data: labels.map(() => compObj.sol_avg_entry_usd),
+            borderColor: '#f59e0b',
+            borderDash: [6, 4],
+            borderWidth: 1.8,
+            pointRadius: 0,
+            order: 2
+          });
+        }
+
+        const modeNote = wherePlotMode === 'market'
+          ? `Dots placed on filing-date market close (${divergentCount} filings have >35% OTC/batch entry divergence — hover or switch to "Disclosed Entry").`
+          : `Showing reported entry prices where disclosed. Amber-ringed dots (${divergentCount}) diverge >35% from filing-date close due to OTC discounts or quarter-end batch reporting.`;
+
+        document.getElementById('heroSubtitle').innerHTML = `
+          <span>Mapping <strong class="text-white">${solTxs.length}</strong> disclosed SOL filings. ${modeNote}</span>
+          ${compObj ? `<span class="text-amber-300 font-medium">${compObj.sol_avg_entry_usd ? `Est. Avg Cost: $${compObj.sol_avg_entry_usd}` : 'Cost basis: Undisclosed'}</span>` : ''}
+        `;
+        document.getElementById('heroFootnote').textContent = 'Green = SOL buys • Red = SOL sells (size scales with SOL amount) • Click any dot for company filings';
+
+        heroChartInst = new Chart(ctx, {
+          type: 'line',
+          data: { labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'nearest', intersect: true },
+            onClick: (e, elements) => {
+              const hit = elements.find(el => el.datasetIndex === 1 || el.datasetIndex === 2);
+              if (hit) {
+                const tx = heroChartInst.data.datasets[hit.datasetIndex].data[hit.index]?.tx;
+                if (tx?.company_id) openDrawer(tx.company_id);
+              }
+            },
+            plugins: {
+              legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
+              tooltip: {
+                backgroundColor: '#0f172a',
+                borderColor: '#334155',
+                borderWidth: 1,
+                callbacks: {
+                  label: (ctx) => {
+                    if (ctx.raw && ctx.raw.tx) {
+                      const t = ctx.raw.tx;
+                      const lines = [
+                        `${t.company_name}: ${t.net_change >= 0 ? '+' : ''}${fmtSOL(t.net_change)}`,
+                        `Filing-date market close: $${ctx.raw.mktPrice.toFixed(2)}`,
+                        `Disclosed entry: ${ctx.raw.hasEntry ? '$' + t.avg_entry_usd.toFixed(2) : 'Undisclosed'}`
+                      ];
+                      if (ctx.raw.diverges) {
+                        lines.push('Note: >35% gap vs market (OTC discount or batch/period-end filing)');
+                      }
+                      return lines;
+                    }
+                    return `${ctx.dataset.label}: $${Number(ctx.parsed.y).toFixed(2)}`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: '#64748b', maxTicksLimit: 10 }, grid: { color: 'rgba(148,163,184,0.06)' } },
+              y: { ticks: { color: '#94a3b8', callback: v => `$${v}` }, grid: { color: 'rgba(148,163,184,0.08)' } }
+            }
+          }
+        });
+
+      } else {
+        document.getElementById('whereControls').classList.add('hidden');
+        document.getElementById('whereControls').classList.remove('flex');
+        document.getElementById('growthRangeBtns').classList.remove('hidden');
+        document.getElementById('growthRangeBtns').classList.add('flex');
+
+        const full = SNAPSHOT.aggregate_timeline;
+        const sliced = growthDays >= 9999 ? full : full.slice(-growthDays);
+
+        document.getElementById('heroSubtitle').innerHTML = `
+          <span>Cumulative corporate SOL balance split by <strong class="text-emerald-300">Pure-Play</strong> vs <strong class="text-purple-300">Multi-Asset</strong> treasuries, overlaid with active company count (note Oct 2026 SkyAI exit).</span>
+          <span class="text-slate-300">${sliced.length} daily intervals</span>
+        `;
+        document.getElementById('heroFootnote').textContent = 'Left axis: Cumulative SOL held • Right axis: Active public companies holding >0 SOL (peaked at 24, currently 22)';
+
+        heroChartInst = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: sliced.map(d => d.date),
+            datasets: [
+              {
+                label: 'Pure-Play SOL Companies',
+                data: sliced.map(d => d.pure_play_sol),
+                borderColor: '#14F195',
+                backgroundColor: 'rgba(20,241,149,0.22)',
+                fill: true,
+                pointRadius: 0,
+                borderWidth: 1.8,
+                stack: 'sol',
+                yAxisID: 'y'
+              },
+              {
+                label: 'Multi-Asset Companies (SOL)',
+                data: sliced.map(d => d.multi_asset_sol),
+                borderColor: '#9945FF',
+                backgroundColor: 'rgba(153,69,255,0.25)',
+                fill: true,
+                pointRadius: 0,
+                borderWidth: 1.8,
+                stack: 'sol',
+                yAxisID: 'y'
+              },
+              {
+                label: 'Active Companies Holding >0 SOL',
+                data: sliced.map(d => d.active_companies),
+                borderColor: '#38bdf8',
+                borderWidth: 2,
+                borderDash: [4, 3],
+                pointRadius: 0,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
+              tooltip: { backgroundColor: '#0f172a', borderColor: '#334155', borderWidth: 1 }
+            },
+            scales: {
+              x: { ticks: { color: '#64748b', maxTicksLimit: 10 }, grid: { color: 'rgba(148,163,184,0.06)' } },
+              y: {
+                stacked: true,
+                position: 'left',
+                ticks: { color: '#94a3b8', callback: v => `${(v / 1e6).toFixed(1)}M` },
+                grid: { color: 'rgba(148,163,184,0.08)' }
+              },
+              y1: {
+                position: 'right',
+                ticks: { color: '#38bdf8', stepSize: 4 },
+                grid: { drawOnChartArea: false }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function setupStressTest() {
+      const live = Math.round(SNAPSHOT.summary.latest_sol_price_usd);
+      const slider = document.getElementById('solPriceSlider');
+      slider.value = live;
+      updateStressTest(SNAPSHOT.summary.latest_sol_price_usd);
+    }
+
+    function updateStressTest(simPrice) {
+      document.getElementById('simPriceDisplay').textContent = `$${Number(simPrice).toFixed(2)}`;
+      const disclosed = SNAPSHOT.companies
+        .filter(c => classifyCompany(c) !== 'exited' && c.sol_avg_entry_usd != null)
+        .sort((a, b) => a.sol_avg_entry_usd - b.sol_avg_entry_usd);
+
+      const totalCorporateValAtSim = SNAPSHOT.summary.total_sol_holdings * simPrice;
+      let totalCost = 0, totalValDisclosed = 0, inProfitCount = 0;
+
+      const rowsHtml = disclosed.map(c => {
+        const cost = c.sol_total_cost_usd || (c.sol_holdings * c.sol_avg_entry_usd);
+        const simVal = c.sol_holdings * simPrice;
+        const pnl = simVal - cost;
+        const pnlPct = ((simPrice - c.sol_avg_entry_usd) / c.sol_avg_entry_usd) * 100;
+        totalCost += cost;
+        totalValDisclosed += simVal;
+        if (pnl >= 0) inProfitCount++;
+
+        const barRatio = Math.min(100, (simPrice / c.sol_avg_entry_usd) * 50);
+        const isPos = pnl >= 0;
+
+        return `
+          <div onclick="openDrawer('${c.id}')" class="p-2.5 rounded-xl bg-slate-900/65 border border-slate-800 hover:border-slate-600 cursor-pointer transition">
+            <div class="flex items-center justify-between gap-1 text-[11px] mb-1">
+              <span class="font-semibold text-white truncate" title="${c.name}">${c.name.replace(/\s*\(formerly.*?\)/i, '')}</span>
+              <span class="${isPos ? 'text-emerald-400' : 'text-rose-400'} font-bold shrink-0">${isPos ? '+' : ''}${pnlPct.toFixed(0)}%</span>
+            </div>
+            <div class="relative h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-amber-400/90 z-10" title="Breakeven"></div>
+              <div class="h-full ${isPos ? 'bg-emerald-400' : 'bg-rose-500'}" style="width:${barRatio}%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+              <span>${fmtUSD(pnl)}</span>
+              <span>Est BE: <strong class="text-amber-300">$${c.sol_avg_entry_usd.toFixed(1)}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const netDisclosedPnl = totalValDisclosed - totalCost;
+      document.getElementById('simSummaryStats').innerHTML = `
+        <div>
+          <div class="text-[10px] text-slate-400">All 22 Active Value</div>
+          <div class="text-sm font-bold text-white">${fmtUSD(totalCorporateValAtSim)}</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-400">Est. Disclosed PnL (${disclosed.length})</div>
+          <div class="text-sm font-bold ${netDisclosedPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtUSD(netDisclosedPnl)}</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-400">Above Breakeven</div>
+          <div class="text-sm font-bold text-amber-300">${inProfitCount} / ${disclosed.length}</div>
+        </div>
+      `;
+      document.getElementById('breakevenBars').innerHTML = rowsHtml;
+    }
+
+    function renderMnavChart() {
+      const activeWithMnav = SNAPSHOT.companies
+        .filter(c => classifyCompany(c) !== 'exited' && c.m_nav != null)
+        .sort((a, b) => a.m_nav - b.m_nav);
+
+      const outliers = activeWithMnav.filter(c => c.m_nav > 15);
+      const displayList = showMnavOutliers ? activeWithMnav : activeWithMnav.filter(c => c.m_nav <= 15);
+      const activeNoMnav = SNAPSHOT.companies.filter(c => classifyCompany(c) !== 'exited' && c.m_nav == null).length;
+
+      const outlierText = (!showMnavOutliers && outliers.length)
+        ? `Excluded outlier(s) to preserve scale: ${outliers.map(o => `${o.name} (${o.m_nav.toFixed(1)}x, only ${o.sol_share_pct}% SOL)`).join(', ')}. `
+        : '';
+      document.getElementById('mnavUndisclosedNote').textContent =
+        `${outlierText}${activeNoMnav} active companies do not report mNAV (labeled Undisclosed). Exited treasuries (0 SOL) are excluded. Market data only — not financial advice.`;
+
+      const maxVal = displayList.length ? Math.max(...displayList.map(c => c.m_nav)) : 5;
+      const suggestedMax = showMnavOutliers ? Math.ceil(maxVal * 1.15) : Math.max(6.5, Math.ceil(maxVal * 1.18));
+
+      const ctx = document.getElementById('mnavChart').getContext('2d');
+      if (mnavChartInst) mnavChartInst.destroy();
+
+      mnavChartInst = new Chart(ctx, {
+        type: 'bar',
+        plugins: [mnavOverlayPlugin],
+        data: {
+          labels: displayList.map(c => `${c.name.replace(/\s*Holdings Ltd|\s*Corp\.?|\s*Group/gi, '').trim()} (${c.symbol.split('.')[0]})`),
+          datasets: [{
+            label: 'mNAV Multiple',
+            data: displayList.map(c => c.m_nav),
+            backgroundColor: displayList.map(c => c.m_nav < 1 ? 'rgba(20, 241, 149, 0.85)' : 'rgba(153, 69, 255, 0.78)'),
+            borderRadius: 6,
+            barThickness: 18
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 18, right: 44 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              callbacks: {
+                label: (c) => {
+                  const comp = displayList[c.dataIndex];
+                  return `${comp.name}: ${c.raw.toFixed(2)}x mNAV (${c.raw < 1 ? 'Discount' : 'Premium'} • ${comp.sol_share_pct}% SOL weight)`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              suggestedMax,
+              ticks: { color: '#94a3b8', callback: v => `${v}x` },
+              grid: { color: 'rgba(148,163,184,0.08)' }
+            },
+            y: {
+              ticks: { color: '#cbd5e1', font: { size: 11 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    function renderExitLiquidity() {
+      const s = SNAPSHOT.summary;
+      const globalDaysAt10Pct = s.sol_daily_volume_usd > 0 ? s.total_value_usd / (s.sol_daily_volume_usd * 0.10) : 0;
+      const dexCoverageRatio = s.verified_dex_liquidity_usd > 0 ? s.total_value_usd / s.verified_dex_liquidity_usd : 0;
+
+      document.getElementById('inlineDays').textContent = globalDaysAt10Pct.toFixed(1);
+      document.getElementById('inlineDexLiq').textContent = fmtUSD(s.verified_dex_liquidity_usd);
+
+      document.getElementById('liqMetrics').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-sky-500/30">
+          <div class="text-[11px] text-sky-300 font-medium">Primary: Global Exit Time (CEX + DEX)</div>
+          <div class="text-xl font-black text-white mt-0.5">${globalDaysAt10Pct.toFixed(1)} Days</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">At 10% of ${fmtUSD(s.sol_daily_volume_usd)} global 24h vol</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
+          <div class="text-[11px] text-slate-400">Onchain Benchmark vs Spot DEX Depth</div>
+          <div class="text-xl font-black text-purple-300 mt-0.5">${dexCoverageRatio.toFixed(1)}x DEX</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Verified pools: ${fmtUSD(s.verified_dex_liquidity_usd)} (${SNAPSHOT.solana_dex_pools.length} pools)</div>
+        </div>
+      `;
+
+      document.getElementById('dexPoolsTbody').innerHTML = SNAPSHOT.solana_dex_pools.map(p => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="px-3 py-2">
+            <div class="font-semibold text-slate-200">${p.name}</div>
+            <div class="text-[10px] text-slate-400 uppercase">${p.dex}</div>
+          </td>
+          <td class="px-3 py-2 text-right font-mono text-emerald-300">${fmtUSD(p.reserve_usd)}</td>
+          <td class="px-3 py-2 text-right font-mono text-slate-300">${fmtUSD(p.volume_24h_usd)}</td>
+          <td class="px-3 py-2 text-right">
+            <a href="https://www.geckoterminal.com/solana/pools/${p.pool_address}" target="_blank" class="text-sky-400 hover:underline">Pool ↗</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function setupMultiAssetRotation() {
+      const multis = SNAPSHOT.companies.filter(c => classifyCompany(c) === 'multi');
+      const sel = document.getElementById('multiCompanySelect');
+      sel.innerHTML = multis.map(c => `<option value="${c.id}">${c.name} (${c.sol_share_pct}% SOL)</option>`).join('');
+      if (multis.length) renderMultiAssetCompany(multis[0].id);
+    }
+
+    function renderMultiAssetCompany(cid) {
+      const c = SNAPSHOT.companies.find(x => x.id === cid);
+      if (!c) return;
+
+      const colors = { solana: '#14F195', bitcoin: '#f59e0b', ethereum: '#6366f1' };
+      const activeHoldings = c.holdings_breakdown.filter(h => (h.current_value_usd || 0) > 0 || (h.share_pct || 0) > 0);
+      const segs = activeHoldings.map((h, i) => {
+        const col = colors[h.coin_id] || ['#38bdf8', '#f472b6', '#a855f7'][i % 3];
+        return `<div style="width:${h.share_pct}%; background:${col}" class="h-full" title="${h.coin_id}: ${h.share_pct}%"></div>`;
+      }).join('');
+
+      const legend = activeHoldings.map((h, i) => {
+        const col = colors[h.coin_id] || ['#38bdf8', '#f472b6', '#a855f7'][i % 3];
+        return `<span class="inline-flex items-center gap-1.5 text-[11px] text-slate-300"><span class="w-2 h-2 rounded-full" style="background:${col}"></span>${h.coin_id.toUpperCase()} <strong>${h.share_pct}%</strong> (${fmtUSD(h.current_value_usd)})</span>`;
+      }).join('');
+
+      document.getElementById('multiSplitBar').innerHTML = `
+        <div class="flex justify-between text-xs"><span class="font-semibold text-white">${c.name}</span><span class="text-slate-400">Total: ${fmtUSD(c.total_treasury_value_usd)}</span></div>
+        <div class="h-2.5 w-full rounded-full overflow-hidden flex bg-slate-800">${segs}</div>
+        <div class="flex flex-wrap gap-3 pt-1">${legend}</div>
+      `;
+
+      const daySet = new Set();
+      const solMap = {};
+      (c.sol_usd_chart || []).forEach(([ts, v]) => {
+        const d = new Date(ts).toISOString().slice(0, 10);
+        solMap[d] = Number(v || 0);
+        daySet.add(d);
+      });
+      const otherMaps = {};
+      Object.entries(c.other_holdings_charts || {}).forEach(([coin, pts]) => {
+        otherMaps[coin] = {};
+        pts.forEach(([ts, v]) => {
+          const d = new Date(ts).toISOString().slice(0, 10);
+          otherMaps[coin][d] = Number(v || 0);
+          daySet.add(d);
+        });
+      });
+
+      const sortedDays = Array.from(daySet).sort();
+      let lastSol = 0;
+      const lastOthers = Object.fromEntries(Object.keys(otherMaps).map(k => [k, 0]));
+      const shareSeries = [];
+
+      sortedDays.forEach(d => {
+        if (d in solMap) lastSol = solMap[d];
+        let otherSum = 0;
+        Object.keys(otherMaps).forEach(k => {
+          if (d in otherMaps[k]) lastOthers[k] = otherMaps[k][d];
+          otherSum += lastOthers[k];
+        });
+        const total = lastSol + otherSum;
+        if (total > 0 && lastSol > 0) {
+          shareSeries.push({ date: d, pct: Number(((lastSol / total) * 100).toFixed(1)) });
+        }
+      });
+
+      const ctx = document.getElementById('rotChart').getContext('2d');
+      if (rotChartInst) rotChartInst.destroy();
+      rotChartInst = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: shareSeries.map(x => x.date),
+          datasets: [{
+            label: 'SOL % Share of Crypto Treasury',
+            data: shareSeries.map(x => x.pct),
+            borderColor: '#14F195',
+            backgroundColor: 'rgba(20,241,149,0.14)',
+            fill: true,
+            pointRadius: 0,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#64748b', maxTicksLimit: 7 }, grid: { display: false } },
+            y: { min: 0, max: 100, ticks: { color: '#94a3b8', callback: v => `${v}%` }, grid: { color: 'rgba(148,163,184,0.08)' } }
+          }
+        }
+      });
+    }
+
+    function renderCompaniesTable() {
+      const q = (document.getElementById('companySearch').value || '').toLowerCase();
+      const vol10 = SNAPSHOT.summary.sol_daily_volume_usd * 0.10;
+      const solPrice = SNAPSHOT.summary.latest_sol_price_usd;
+
+      const list = SNAPSHOT.companies.filter(c => {
+        const cls = classifyCompany(c);
+        if (companyFilter === 'pure' && cls !== 'pure') return false;
+        if (companyFilter === 'multi' && cls !== 'multi') return false;
+        if (companyFilter === 'exited' && cls !== 'exited') return false;
+        if (companyFilter === 'cost' && (cls === 'exited' || c.sol_avg_entry_usd == null)) return false;
+        if (companyFilter === 'discount' && !(cls !== 'exited' && c.m_nav != null && c.m_nav < 1)) return false;
+        if (q && !(c.name.toLowerCase().includes(q) || c.symbol.toLowerCase().includes(q) || (c.country || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      document.getElementById('companiesTbody').innerHTML = list.map((c, idx) => {
+        const cls = classifyCompany(c);
+        const isExited = cls === 'exited';
+
+        let entryHtml = `<span class="px-2 py-0.5 rounded bg-slate-800/80 text-slate-400 text-[10px]">Undisclosed</span>`;
+        if (isExited) {
+          entryHtml = `<span class="text-slate-500 text-[10px]">—</span>`;
+        } else if (c.sol_avg_entry_usd != null) {
+          const pct = ((solPrice - c.sol_avg_entry_usd) / c.sol_avg_entry_usd) * 100;
+          entryHtml = `
+            <div class="font-mono text-slate-200">$${c.sol_avg_entry_usd.toFixed(2)}</div>
+            <div class="text-[10px] ${pct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</div>
+          `;
+        }
+
+        let mnavHtml = `<span class="text-slate-500 text-[10px]">Undisclosed</span>`;
+        if (c.m_nav != null) {
+          const mCls = isExited
+            ? 'bg-slate-800 text-slate-400 border-slate-700'
+            : (c.m_nav < 1 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-purple-500/15 text-purple-300 border-purple-500/30');
+          mnavHtml = `<span class="px-2 py-0.5 rounded border text-[11px] font-mono ${mCls}">${c.m_nav.toFixed(2)}x</span>`;
+        }
+
+        let splitHtml = '';
+        if (isExited) {
+          splitHtml = `
+            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/25 text-rose-300 text-[10px] font-semibold">
+              Exited (0 SOL)
+            </div>
+          `;
+        } else {
+          const isPure = cls === 'pure';
+          splitHtml = `
+            <div class="flex items-center justify-between text-[10px] mb-1">
+              <span class="${isPure ? 'text-emerald-300' : 'text-purple-300'} font-medium">${isPure ? 'Pure-Play' : 'Multi-Asset'}</span>
+              <span class="text-slate-400">${c.sol_share_pct}% SOL</span>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden flex">
+              <div class="bg-emerald-400 h-full" style="width:${c.sol_share_pct}%"></div>
+              <div class="bg-amber-400/80 h-full" style="width:${Math.max(0, 100 - c.sol_share_pct)}%"></div>
+            </div>
+          `;
+        }
+
+        const exitDays = vol10 > 0 ? (c.sol_current_value_usd / vol10) : 0;
+        const exitDaysText = isExited ? '—' : (exitDays < 0.01 ? '<0.01d' : exitDays.toFixed(2) + 'd');
+
+        return `
+          <tr onclick="openDrawer('${c.id}')" class="hover:bg-slate-800/50 cursor-pointer transition ${isExited ? 'opacity-65' : ''}">
+            <td class="py-3 px-3 text-slate-500 font-mono">${idx + 1}</td>
+            <td class="py-3 px-3">
+              <div class="font-semibold text-white flex items-center gap-1.5">
+                ${c.name}
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">${c.country || '—'}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 font-mono">${c.symbol} • ${c.tx_count} filings</div>
+            </td>
+            <td class="py-3 px-3 text-right">
+              <div class="font-mono font-semibold text-slate-100">${fmtNum(c.sol_holdings, 0)}</div>
+              <div class="text-[10px] text-slate-400">${isExited ? '0% circ. supply' : `${Number(c.pct_of_sol_supply || 0).toFixed(3)}% circ. supply`}</div>
+            </td>
+            <td class="py-3 px-3 text-right font-mono ${isExited ? 'text-slate-500' : 'text-emerald-300 font-semibold'}">${fmtUSD(c.sol_current_value_usd)}</td>
+            <td class="py-3 px-3 text-right">${entryHtml}</td>
+            <td class="py-3 px-3 text-right">${mnavHtml}</td>
+            <td class="py-3 px-3 min-w-[145px]">${splitHtml}</td>
+            <td class="py-3 px-3 text-right font-mono text-slate-300">${exitDaysText}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTapeTable() {
+      const typeF = document.getElementById('tapeTypeSelect').value;
+      const q = (document.getElementById('tapeSearch').value || '').toLowerCase();
+
+      const txs = SNAPSHOT.transactions.filter(t => {
+        if (tapeCoinFilter === 'solana' && t.coin_id !== 'solana') return false;
+        if (typeF !== 'all' && t.type !== typeF) return false;
+        if (q && !(t.company_name.toLowerCase().includes(q) || t.symbol.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      document.getElementById('tapeTbody').innerHTML = txs.map(t => {
+        const isBuy = (t.net_change || 0) >= 0;
+        const isFullExit = t.coin_id === 'solana' && !isBuy && t.balance_after === 0;
+        return `
+          <tr class="hover:bg-slate-800/40 ${isFullExit ? 'bg-rose-950/20' : ''}">
+            <td class="py-2.5 px-3 font-mono text-slate-400">${t.date || '—'}</td>
+            <td class="py-2.5 px-3">
+              <button onclick="openDrawer('${t.company_id}')" class="font-semibold text-white hover:text-emerald-300 text-left">${t.company_name}</button>
+              <div class="text-[10px] text-slate-500">${t.symbol}</div>
+            </td>
+            <td class="py-2.5 px-3 uppercase text-[11px] text-slate-300">${t.coin_id}</td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${isBuy ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${isFullExit ? 'FULL EXIT' : (t.type || (isBuy ? 'buy' : 'sell'))}</span>
+            </td>
+            <td class="py-2.5 px-3 text-right font-mono font-semibold ${isBuy ? 'text-emerald-400' : 'text-rose-400'}">${isBuy ? '+' : ''}${fmtNum(t.net_change, 1)}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-slate-300">${fmtNum(t.balance_after, 1)}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-slate-400">${t.avg_entry_usd ? '$' + t.avg_entry_usd.toFixed(2) : 'Undisclosed'}</td>
+            <td class="py-2.5 px-3 text-right">
+              ${t.source_url ? `<a href="${t.source_url}" target="_blank" class="text-sky-400 hover:underline">Verify ↗</a>` : '<span class="text-slate-600">—</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openDrawer(cid) {
+      const c = SNAPSHOT.companies.find(x => x.id === cid);
+      if (!c) return;
+      const cls = classifyCompany(c);
+
+      document.getElementById('drawerTitle').textContent = c.name;
+      document.getElementById('drawerChartLabel').textContent = `${c.name} (${c.symbol}) • SolTreasury Radar`;
+      window._activeDrawerCompanyId = c.id;
+      document.getElementById('drawerSymbol').textContent = `${c.symbol} • ${c.country || ''}`;
+
+      const badge = document.getElementById('drawerStatusBadge');
+      if (cls === 'exited') {
+        badge.className = 'text-[10px] px-2 py-0.5 rounded font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+        badge.textContent = 'Exited (0 SOL)';
+      } else if (cls === 'pure') {
+        badge.className = 'text-[10px] px-2 py-0.5 rounded font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        badge.textContent = 'Pure-Play SOL';
+      } else {
+        badge.className = 'text-[10px] px-2 py-0.5 rounded font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30';
+        badge.textContent = 'Multi-Asset';
+      }
+
+      document.getElementById('drawerLinks').innerHTML = `
+        ${c.website_url ? `<a href="${c.website_url}" target="_blank" class="hover:underline">Website ↗</a>` : ''}
+        ${c.twitter ? `<a href="https://x.com/${c.twitter}" target="_blank" class="hover:underline">@${c.twitter} ↗</a>` : ''}
+      `;
+
+      document.getElementById('drawerStats').innerHTML = [
+        ['SOL Holdings', fmtNum(c.sol_holdings, 0)],
+        ['SOL Value', fmtUSD(c.sol_current_value_usd)],
+        ['Est. Avg Cost', c.sol_avg_entry_usd ? `$${c.sol_avg_entry_usd.toFixed(2)}` : 'Undisclosed'],
+        ['mNAV', c.m_nav ? `${c.m_nav.toFixed(2)}x` : 'Undisclosed'],
+        ['SOL Share', cls === 'exited' ? '0%' : `${c.sol_share_pct}%`],
+        ['% Circ. Supply', cls === 'exited' ? '0%' : `${Number(c.pct_of_sol_supply || 0).toFixed(3)}%`]
+      ].map(([k, v]) => `
+        <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="text-[10px] text-slate-400">${k}</div>
+          <div class="text-sm font-bold text-white mt-0.5">${v}</div>
+        </div>
+      `).join('');
+
+      const ctx = document.getElementById('drawerChart').getContext('2d');
+      if (drawerChartInst) drawerChartInst.destroy();
+      const pts = c.sol_holding_chart || [];
+      drawerChartInst = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: pts.map(p => new Date(p[0]).toISOString().slice(0, 10)),
+          datasets: [{
+            label: 'SOL Holdings',
+            data: pts.map(p => p[1]),
+            borderColor: cls === 'exited' ? '#fb7185' : '#14F195',
+            backgroundColor: cls === 'exited' ? 'rgba(251,113,133,0.14)' : 'rgba(20,241,149,0.15)',
+            fill: true,
+            pointRadius: 0,
+            borderWidth: 2,
+            stepped: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#64748b', maxTicksLimit: 6 }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } }
+          }
+        }
+      });
+
+      document.getElementById('drawerBreakdown').innerHTML = (c.holdings_breakdown || []).map(h => `
+        <div class="flex items-center justify-between text-xs p-2.5 rounded-lg bg-slate-900/60 border border-slate-800">
+          <span class="font-semibold uppercase text-slate-200">${h.coin_id} <span class="text-slate-400 font-normal">(${h.share_pct}%)</span></span>
+          <span class="font-mono text-slate-300">${fmtNum(h.amount, 2)} • <strong class="text-emerald-300">${fmtUSD(h.current_value_usd)}</strong></span>
+        </div>
+      `).join('') || `<div class="text-xs text-slate-500">${cls === 'exited' ? 'No active crypto holdings currently reported.' : 'Single-asset SOL treasury.'}</div>`;
+
+      const compTxs = SNAPSHOT.transactions.filter(t => t.company_id === cid);
+      document.getElementById('drawerTxs').innerHTML = compTxs.map(t => {
+        const isBuy = (t.net_change || 0) >= 0;
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-semibold ${isBuy ? 'text-emerald-400' : 'text-rose-400'}">
+                ${isBuy ? '+' : ''}${fmtNum(t.net_change, 1)} ${String(t.coin_id || '').toUpperCase()}
+              </div>
+              <div class="text-[10px] text-slate-400">${t.date} • Balance: ${fmtNum(t.balance_after, 1)}${t.avg_entry_usd ? ` • Entry: $${t.avg_entry_usd.toFixed(2)}` : ''}</div>
+            </div>
+            ${t.source_url ? `<a href="${t.source_url}" target="_blank" class="px-2 py-1 rounded bg-slate-800 text-sky-400 hover:bg-slate-700 text-[11px] shrink-0">Filing ↗</a>` : ''}
+          </div>
+        `;
+      }).join('') || '<div class="text-xs text-slate-500">No transaction history available.</div>';
+
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('companyDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      document.getElementById('companyDrawer').classList.add('translate-x-full');
+    }
+
+    function bindEvents() {
+      document.getElementById('tabWhereBought').onclick = () => {
+        activeHeroTab = 'where';
+        document.getElementById('tabWhereBought').className = 'hero-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        document.getElementById('tabGrowth').className = 'hero-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+        renderHeroChart();
+      };
+      document.getElementById('tabGrowth').onclick = () => {
+        activeHeroTab = 'growth';
+        document.getElementById('tabGrowth').className = 'hero-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        document.getElementById('tabWhereBought').className = 'hero-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+        renderHeroChart();
+      };
+      document.getElementById('heroCompanySelect').onchange = renderHeroChart;
+
+      document.getElementById('plotMarketBtn').onclick = () => {
+        wherePlotMode = 'market';
+        document.getElementById('plotMarketBtn').className = 'px-2 py-1 rounded bg-slate-800 text-emerald-300 font-semibold';
+        document.getElementById('plotEntryBtn').className = 'px-2 py-1 rounded text-slate-400 hover:text-white';
+        renderHeroChart();
+      };
+      document.getElementById('plotEntryBtn').onclick = () => {
+        wherePlotMode = 'disclosed';
+        document.getElementById('plotEntryBtn').className = 'px-2 py-1 rounded bg-slate-800 text-amber-300 font-semibold';
+        document.getElementById('plotMarketBtn').className = 'px-2 py-1 rounded text-slate-400 hover:text-white';
+        renderHeroChart();
+      };
+
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        btn.onclick = () => {
+          growthDays = Number(btn.dataset.days);
+          document.querySelectorAll('.range-btn').forEach(b => b.className = 'range-btn px-2 py-1 rounded text-slate-400 hover:text-white');
+          btn.className = 'range-btn px-2 py-1 rounded bg-slate-800 text-emerald-300 font-semibold';
+          renderHeroChart();
+        };
+      });
+
+      async function exportElementPng(elId, filename) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+
+        // Swap visible <select> controls with crisp static badges during capture to avoid misalignment
+        const swapped = [];
+        el.querySelectorAll('select').forEach(sel => {
+          if (sel.offsetParent === null) return;
+          const badge = document.createElement('span');
+          badge.className = 'inline-flex items-center px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 font-medium';
+          badge.textContent = sel.options[sel.selectedIndex]?.text || '';
+          sel.parentNode.insertBefore(badge, sel);
+          sel.style.display = 'none';
+          swapped.push({ sel, badge });
+        });
+
+        try {
+          let dataUrl;
+          if (window.htmlToImage && typeof window.htmlToImage.toPng === 'function') {
+            dataUrl = await window.htmlToImage.toPng(el, {
+              backgroundColor: '#070b14',
+              pixelRatio: 2,
+              skipFonts: true,
+              filter: (node) => !(node && node.dataset && (node.dataset.exportIgnore === 'true' || node.dataset.html2canvasIgnore === 'true'))
+            });
+          } else {
+            const canvas = await html2canvas(el, { backgroundColor: '#070b14', scale: 2, useCORS: true });
+            dataUrl = canvas.toDataURL('image/png');
+          }
+          const link = document.createElement('a');
+          link.download = filename;
+          link.href = dataUrl;
+          link.click();
+        } catch (err) {
+          console.error('PNG export fallback triggered:', err);
+          const canvas = await html2canvas(el, { backgroundColor: '#070b14', scale: 2, useCORS: true });
+          const link = document.createElement('a');
+          link.download = filename;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        } finally {
+          swapped.forEach(({ sel, badge }) => {
+            sel.style.display = '';
+            badge.remove();
+          });
+        }
+      }
+
+      document.getElementById('exportCsvBtn').onclick = () => {
+        const isTape = !document.getElementById('tapeWrap').classList.contains('hidden');
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        let rows = [];
+        let fname = '';
+
+        if (!isTape) {
+          fname = 'soltreasury-companies.csv';
+          rows.push(['Name','Symbol','Country','Status','SOL Holdings','SOL Value USD','Est Avg Cost USD','mNAV','SOL Share %','Circulating Supply %','Filings Count']);
+          SNAPSHOT.companies.forEach(c => {
+            rows.push([
+              c.name, c.symbol, c.country || '', classifyCompany(c),
+              c.sol_holdings, c.sol_current_value_usd,
+              c.sol_avg_entry_usd ?? 'Undisclosed', c.m_nav ?? 'Undisclosed',
+              c.sol_share_pct, c.pct_of_sol_supply ?? 0, c.tx_count
+            ]);
+          });
+        } else {
+          fname = 'soltreasury-filings-tape.csv';
+          rows.push(['Date','Company','Symbol','Asset','Action','Net Change','Balance After','Disclosed Avg Entry USD','Source URL']);
+          SNAPSHOT.transactions.forEach(t => {
+            rows.push([
+              t.date || '', t.company_name, t.symbol, t.coin_id, t.type || '',
+              t.net_change, t.balance_after, t.avg_entry_usd ?? 'Undisclosed', t.source_url || ''
+            ]);
+          });
+        }
+
+        const csv = rows.map(r => r.map(esc).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = fname;
+        link.click();
+        URL.revokeObjectURL(link.href);
+      };
+
+      document.getElementById('exportHeroBtn').onclick = () =>
+        exportElementPng('heroCard', `soltreasury-${activeHeroTab}.png`);
+
+      document.getElementById('exportLeftLabBtn').onclick = () => {
+        const mode = document.getElementById('mnavPanel').classList.contains('hidden') ? 'stress-test' : 'mnav-spread';
+        exportElementPng('leftLabCard', `soltreasury-${mode}.png`);
+      };
+
+      document.getElementById('exportRightLabBtn').onclick = () => {
+        const mode = document.getElementById('rotPanel').classList.contains('hidden') ? 'exit-liquidity' : 'multi-asset';
+        exportElementPng('rightLabCard', `soltreasury-${mode}.png`);
+      };
+
+      document.getElementById('exportDrawerChartBtn').onclick = () => {
+        const slug = window._activeDrawerCompanyId || 'company';
+        exportElementPng('drawerChartCard', `soltreasury-${slug}-history.png`);
+      };
+
+      document.getElementById('solPriceSlider').oninput = e => updateStressTest(Number(e.target.value));
+      document.getElementById('resetSimBtn').onclick = setupStressTest;
+
+      document.getElementById('labStressBtn').onclick = () => {
+        document.getElementById('stressPanel').classList.remove('hidden');
+        document.getElementById('mnavPanel').classList.add('hidden');
+        document.getElementById('labStressBtn').className = 'px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-semibold';
+        document.getElementById('labMnavBtn').className = 'px-2.5 py-1 rounded text-slate-400 hover:text-white';
+      };
+      document.getElementById('labMnavBtn').onclick = () => {
+        document.getElementById('mnavPanel').classList.remove('hidden');
+        document.getElementById('stressPanel').classList.add('hidden');
+        document.getElementById('labMnavBtn').className = 'px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-semibold';
+        document.getElementById('labStressBtn').className = 'px-2.5 py-1 rounded text-slate-400 hover:text-white';
+        renderMnavChart();
+      };
+      document.getElementById('mnavOutlierToggle').onchange = e => {
+        showMnavOutliers = e.target.checked;
+        renderMnavChart();
+      };
+
+      document.getElementById('labLiqBtn').onclick = () => {
+        document.getElementById('liqPanel').classList.remove('hidden');
+        document.getElementById('rotPanel').classList.add('hidden');
+        document.getElementById('labLiqBtn').className = 'px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-semibold';
+        document.getElementById('labRotBtn').className = 'px-2.5 py-1 rounded text-slate-400 hover:text-white';
+      };
+      document.getElementById('labRotBtn').onclick = () => {
+        document.getElementById('rotPanel').classList.remove('hidden');
+        document.getElementById('liqPanel').classList.add('hidden');
+        document.getElementById('labRotBtn').className = 'px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-semibold';
+        document.getElementById('labLiqBtn').className = 'px-2.5 py-1 rounded text-slate-400 hover:text-white';
+      };
+
+      document.getElementById('multiCompanySelect').onchange = e => renderMultiAssetCompany(e.target.value);
+
+      document.getElementById('tabCompanies').onclick = () => {
+        document.getElementById('companiesWrap').classList.remove('hidden');
+        document.getElementById('companyFilters').classList.remove('hidden');
+        document.getElementById('tapeWrap').classList.add('hidden');
+        document.getElementById('tapeFilters').classList.add('hidden');
+        document.getElementById('tabCompanies').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        document.getElementById('tabTape').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+      };
+      document.getElementById('tabTape').onclick = () => {
+        document.getElementById('tapeWrap').classList.remove('hidden');
+        document.getElementById('tapeFilters').classList.remove('hidden');
+        document.getElementById('tapeFilters').classList.add('flex');
+        document.getElementById('companiesWrap').classList.add('hidden');
+        document.getElementById('companyFilters').classList.add('hidden');
+        document.getElementById('tabTape').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        document.getElementById('tabCompanies').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+      };
+
+      document.querySelectorAll('.cfilter').forEach(btn => {
+        btn.onclick = () => {
+          companyFilter = btn.dataset.filter;
+          document.querySelectorAll('.cfilter').forEach(b => b.className = 'cfilter px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white');
+          btn.className = 'cfilter px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-300 font-medium';
+          renderCompaniesTable();
+        };
+      });
+      document.getElementById('companySearch').oninput = renderCompaniesTable;
+
+      document.querySelectorAll('.tcoin').forEach(btn => {
+        btn.onclick = () => {
+          tapeCoinFilter = btn.dataset.coin;
+          document.querySelectorAll('.tcoin').forEach(b => b.className = 'tcoin px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white');
+          btn.className = 'tcoin px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-300 font-medium';
+          renderTapeTable();
+        };
+      });
+      document.getElementById('tapeTypeSelect').onchange = renderTapeTable;
+      document.getElementById('tapeSearch').oninput = renderTapeTable;
+
+      document.getElementById('closeDrawerBtn').onclick = closeDrawer;
+      document.getElementById('drawerBackdrop').onclick = closeDrawer;
+    }
+
+    init();
+  </script>
+</body>
+</html>

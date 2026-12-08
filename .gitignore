@@ -1,0 +1,8 @@
+.env
+.env.local
+__pycache__/
+*.pyc
+cg_test_output.json
+test_cg_treasury.py
+_site/
+.DS_Store
