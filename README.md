@@ -98,14 +98,14 @@ Copy `.env.example` as a reference and set your key as an environment variable (
 
 **Windows (PowerShell):**
 ```powershell
-$env:COINGECKO_API_KEY="CG-your-key-here"
+$env:COINGECKO_API_KEY="your-key-here"
 python build_snapshot.py
 python -m http.server 8000
 ```
 
 **macOS / Linux:**
 ```bash
-COINGECKO_API_KEY="CG-your-key-here" python3 build_snapshot.py
+COINGECKO_API_KEY="your-key-here" python3 build_snapshot.py
 python3 -m http.server 8000
 ```
 
