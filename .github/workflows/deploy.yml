@@ -20,12 +20,15 @@ jobs:
   refresh-data:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout latest main
+        uses: actions/checkout@v5
+        with:
+          ref: main
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
@@ -34,17 +37,31 @@ jobs:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
         run: python build_snapshot.py
 
-      - name: Commit updated snapshot if changed
+      - name: Commit and push snapshot if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet snapshot.json; then
-            git add snapshot.json
-            git commit -m "chore: refresh CoinGecko Solana treasury snapshot"
-            git push
-          else
+
+          if [ -z "$(git status --porcelain snapshot.json)" ]; then
             echo "No changes in snapshot.json"
+            exit 0
           fi
+
+          git add snapshot.json
+          git commit -m "chore: refresh CoinGecko Solana treasury snapshot"
+
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main
+            if git push origin HEAD:main; then
+              echo "Pushed on attempt $i"
+              exit 0
+            fi
+            echo "Push failed, retrying ($i/5)..."
+            sleep $((i * 5))
+          done
+
+          echo "Push failed after 5 attempts"
+          exit 1
 
   deploy:
     needs: refresh-data
@@ -55,7 +72,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout latest main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: main
 
