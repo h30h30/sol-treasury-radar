@@ -1,18 +1,18 @@
 {
-  "generated_at_utc": "2026-12-21T15:41:04.617006+00:00",
+  "generated_at_utc": "2026-12-22T00:46:10.182428+00:00",
   "summary": {
     "total_sol_holdings": 18822495.38,
-    "total_value_usd": 1083217511.3333905,
+    "total_value_usd": 1093039136.1792464,
     "market_cap_dominance_pct": 3.16,
     "companies_count": 24,
     "governments_count": 0,
     "pure_play_count": 10,
     "multi_asset_count": 14,
     "disclosed_cost_count": 8,
-    "latest_sol_price_usd": 57.5396,
-    "sol_daily_volume_usd": 1716958487.88,
-    "verified_dex_liquidity_usd": 37034776.08,
-    "verified_dex_volume_24h_usd": 99954011.75
+    "latest_sol_price_usd": 58.0722,
+    "sol_daily_volume_usd": 1866211379.3,
+    "verified_dex_liquidity_usd": 37495076.16,
+    "verified_dex_volume_24h_usd": 82676014.84
   },
   "governments": [],
   "companies": [
@@ -23,23 +23,23 @@
       "symbol": "FWDI.US",
       "country": "US",
       "sol_holdings": 8727694.0,
-      "sol_current_value_usd": 502270861.73,
+      "sol_current_value_usd": 506824994.14,
       "sol_total_cost_usd": null,
       "sol_avg_entry_usd": null,
-      "pct_of_sol_supply": 1.465,
+      "pct_of_sol_supply": 1.464,
       "m_nav": 0.4,
-      "total_treasury_value_usd": 502270861.73,
+      "total_treasury_value_usd": 506824994.14,
       "sol_share_pct": 100.0,
       "is_pure_sol": true,
       "holdings_breakdown": [
         {
           "coin_id": "solana",
           "amount": 8727694.0,
-          "current_value_usd": 502270861.73,
+          "current_value_usd": 506824994.14,
           "share_pct": 100.0,
           "total_cost_usd": null,
           "avg_entry_usd": null,
-          "amount_per_share": 0.11440154672958448
+          "amount_per_share": 0.11001757216689777
         }
       ],
       "website_url": "https://forwardindustries.com/investors/press-releases/",
@@ -1895,6 +1895,10 @@
         ],
         [
           1797811200000,
+          8727694.0
+        ],
+        [
+          1797897600000,
           8727694.0
         ]
       ],
@@ -3752,6 +3756,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -3762,23 +3770,23 @@
       "symbol": "DFDV.US",
       "country": "US",
       "sol_holdings": 2600948.0,
-      "sol_current_value_usd": 149682194.78,
+      "sol_current_value_usd": 151039375.9,
       "sol_total_cost_usd": null,
       "sol_avg_entry_usd": null,
       "pct_of_sol_supply": 0.436,
-      "m_nav": 0.91,
-      "total_treasury_value_usd": 149682194.78,
+      "m_nav": 0.9,
+      "total_treasury_value_usd": 151039375.9,
       "sol_share_pct": 100.0,
       "is_pure_sol": true,
       "holdings_breakdown": [
         {
           "coin_id": "solana",
           "amount": 2600948.0,
-          "current_value_usd": 149682194.78,
+          "current_value_usd": 151039375.9,
           "share_pct": 100.0,
           "total_cost_usd": null,
           "avg_entry_usd": null,
-          "amount_per_share": 0.07973476639284999
+          "amount_per_share": 0.0649425218476904
         }
       ],
       "website_url": "https://defidevcorp.com/",
@@ -6274,6 +6282,10 @@
         ],
         [
           1797811200000,
+          2600948.0
+        ],
+        [
+          1797897600000,
           2600948.0
         ]
       ],
@@ -8771,6 +8783,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -8781,23 +8797,23 @@
       "symbol": "UPXI.US",
       "country": "US",
       "sol_holdings": 2173204.0,
-      "sol_current_value_usd": 125065916.13,
+      "sol_current_value_usd": 126199899.37,
       "sol_total_cost_usd": 325341218.0,
       "sol_avg_entry_usd": 149.71,
       "pct_of_sol_supply": 0.365,
-      "m_nav": 1.79,
-      "total_treasury_value_usd": 125065916.13,
+      "m_nav": 1.76,
+      "total_treasury_value_usd": 126170811.79,
       "sol_share_pct": 100.0,
       "is_pure_sol": true,
       "holdings_breakdown": [
         {
           "coin_id": "solana",
           "amount": 2173204.0,
-          "current_value_usd": 125065916.13,
+          "current_value_usd": 126170811.79,
           "share_pct": 100.0,
           "total_cost_usd": 325341218.0,
           "avg_entry_usd": 149.7057883199184,
-          "amount_per_share": 0.02464508958947607
+          "amount_per_share": 0.02445649336034211
         }
       ],
       "website_url": "https://www.upexi.com/",
@@ -11209,6 +11225,10 @@
         ],
         [
           1797811200000,
+          2173204.0
+        ],
+        [
+          1797897600000,
           2173204.0
         ]
       ],
@@ -13622,6 +13642,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -13632,23 +13656,23 @@
       "symbol": "HSDT.US",
       "country": "US",
       "sol_holdings": 2064717.0,
-      "sol_current_value_usd": 118822587.82,
+      "sol_current_value_usd": 119899962.28,
       "sol_total_cost_usd": 455149000.0,
       "sol_avg_entry_usd": 220.44,
       "pct_of_sol_supply": 0.346,
       "m_nav": null,
-      "total_treasury_value_usd": 118822587.82,
+      "total_treasury_value_usd": 119872326.77,
       "sol_share_pct": 100.0,
       "is_pure_sol": true,
       "holdings_breakdown": [
         {
           "coin_id": "solana",
           "amount": 2064717.0,
-          "current_value_usd": 118822587.82,
+          "current_value_usd": 119872326.77,
           "share_pct": 100.0,
           "total_cost_usd": 455149000.0,
           "avg_entry_usd": 220.44134862065843,
-          "amount_per_share": 0.031716083436498975
+          "amount_per_share": 0.03283060899984099
         }
       ],
       "website_url": "https://www.solanacompany.co/",
@@ -15476,6 +15500,10 @@
         ],
         [
           1797811200000,
+          2064717.0
+        ],
+        [
+          1797897600000,
           2064717.0
         ]
       ],
@@ -17305,6 +17333,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -17315,20 +17347,20 @@
       "symbol": "GLXY.US",
       "country": "US",
       "sol_holdings": 760835.0,
-      "sol_current_value_usd": 43785363.13,
+      "sol_current_value_usd": 44182368.72,
       "sol_total_cost_usd": 96870000.0,
       "sol_avg_entry_usd": 127.32,
       "pct_of_sol_supply": 0.128,
-      "m_nav": 6.08,
-      "total_treasury_value_usd": 1217954879.01,
-      "sol_share_pct": 3.6,
+      "m_nav": 5.98,
+      "total_treasury_value_usd": 1217579889.94,
+      "sol_share_pct": 3.63,
       "is_pure_sol": false,
       "holdings_breakdown": [
         {
           "coin_id": "bitcoin",
           "amount": 21084.0,
-          "current_value_usd": 948949374.41,
-          "share_pct": 77.91,
+          "current_value_usd": 949495982.88,
+          "share_pct": 77.98,
           "total_cost_usd": 1307858000.0,
           "avg_entry_usd": 62030.82906469361,
           "amount_per_share": 5.4186584425597535e-05
@@ -17336,8 +17368,8 @@
         {
           "coin_id": "ethereum",
           "amount": 97764.0,
-          "current_value_usd": 144372107.32,
-          "share_pct": 11.85,
+          "current_value_usd": 145298791.19,
+          "share_pct": 11.93,
           "total_cost_usd": 158183000.0,
           "avg_entry_usd": 1618.0086739495111,
           "amount_per_share": 0.0002512567463377024
@@ -17345,8 +17377,8 @@
         {
           "coin_id": "hyperliquid",
           "amount": 1212527.0,
-          "current_value_usd": 80848034.15,
-          "share_pct": 6.64,
+          "current_value_usd": 78612930.66,
+          "share_pct": 6.46,
           "total_cost_usd": 81975000.0,
           "avg_entry_usd": 67.6067419529627,
           "amount_per_share": 0.0031162349010537137
@@ -17372,8 +17404,8 @@
         {
           "coin_id": "solana",
           "amount": 760835.0,
-          "current_value_usd": 43785363.13,
-          "share_pct": 3.6,
+          "current_value_usd": 44172185.21,
+          "share_pct": 3.63,
           "total_cost_usd": 96870000.0,
           "avg_entry_usd": 127.3206411376974,
           "amount_per_share": 0.0019553713698278077
@@ -19396,6 +19428,10 @@
         ],
         [
           1797811200000,
+          760835.0
+        ],
+        [
+          1797897600000,
           760835.0
         ]
       ],
@@ -25640,6 +25676,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ],
         "ethereum": [
@@ -27657,6 +27697,10 @@
           ],
           [
             1797811200000,
+            0.0
+          ],
+          [
+            1797897600000,
             0.0
           ]
         ],
@@ -29676,6 +29720,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ],
         "near": [
@@ -31469,6 +31517,10 @@
           ],
           [
             1797811200000,
+            0.0
+          ],
+          [
+            1797897600000,
             0.0
           ]
         ],
@@ -33487,6 +33539,10 @@
           ],
           [
             1797811200000,
+            0.0
+          ],
+          [
+            1797897600000,
             0.0
           ]
         ]
@@ -35508,6 +35564,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -35518,20 +35578,20 @@
       "symbol": "YDKG.US",
       "country": "KY",
       "sol_holdings": 749965.0,
-      "sol_current_value_usd": 43159804.5,
+      "sol_current_value_usd": 43551138.1,
       "sol_total_cost_usd": null,
       "sol_avg_entry_usd": null,
       "pct_of_sol_supply": 0.126,
       "m_nav": null,
-      "total_treasury_value_usd": 109441618.15,
-      "sol_share_pct": 39.43,
+      "total_treasury_value_usd": 110045804.91,
+      "sol_share_pct": 39.57,
       "is_pure_sol": false,
       "holdings_breakdown": [
         {
           "coin_id": "bitcoin",
           "amount": 819.07,
-          "current_value_usd": 36859528.17,
-          "share_pct": 33.68,
+          "current_value_usd": 36885964.46,
+          "share_pct": 33.52,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 0.00014784657039711193
@@ -35539,8 +35599,8 @@
         {
           "coin_id": "ethereum",
           "amount": 19928.91,
-          "current_value_usd": 29428406.24,
-          "share_pct": 26.89,
+          "current_value_usd": 29618740.36,
+          "share_pct": 26.91,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 0.0035972761732851986
@@ -35548,8 +35608,8 @@
         {
           "coin_id": "solana",
           "amount": 749965.0,
-          "current_value_usd": 43153683.74,
-          "share_pct": 39.43,
+          "current_value_usd": 43541100.08,
+          "share_pct": 39.57,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 0.13537274368231048
@@ -37452,6 +37512,10 @@
         ],
         [
           1797811200000,
+          749965.0
+        ],
+        [
+          1797897600000,
           749965.0
         ]
       ],
@@ -39380,6 +39444,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ],
         "ethereum": [
@@ -41306,6 +41374,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ]
       },
@@ -43206,6 +43278,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -43216,23 +43292,23 @@
       "symbol": "HODL.CN",
       "country": "CA",
       "sol_holdings": 533040.0,
-      "sol_current_value_usd": 30675967.8,
+      "sol_current_value_usd": 30954109.4,
       "sol_total_cost_usd": null,
       "sol_avg_entry_usd": null,
       "pct_of_sol_supply": 0.089,
-      "m_nav": 2.12,
-      "total_treasury_value_usd": 30671617.45,
+      "m_nav": 2.11,
+      "total_treasury_value_usd": 30938431.32,
       "sol_share_pct": 100.0,
       "is_pure_sol": true,
       "holdings_breakdown": [
         {
           "coin_id": "solana",
           "amount": 533040.0,
-          "current_value_usd": 30671617.45,
+          "current_value_usd": 30938431.32,
           "share_pct": 100.0,
           "total_cost_usd": null,
           "avg_entry_usd": null,
-          "amount_per_share": 0.013498100785008862
+          "amount_per_share": 0.013474216380182003
         }
       ],
       "website_url": "https://solstrategies.io/",
@@ -46928,6 +47004,10 @@
         ],
         [
           1797811200000,
+          533040.0
+        ],
+        [
+          1797897600000,
           533040.0
         ]
       ],
@@ -50625,6 +50705,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -50635,20 +50719,20 @@
       "symbol": "PHX.AD",
       "country": "AE",
       "sol_holdings": 508074.0,
-      "sol_current_value_usd": 29239197.18,
+      "sol_current_value_usd": 29504311.46,
       "sol_total_cost_usd": null,
       "sol_avg_entry_usd": null,
       "pct_of_sol_supply": 0.085,
       "m_nav": null,
-      "total_treasury_value_usd": 58081129.14,
-      "sol_share_pct": 50.34,
+      "total_treasury_value_usd": 58356354.58,
+      "sol_share_pct": 50.53,
       "is_pure_sol": false,
       "holdings_breakdown": [
         {
           "coin_id": "bitcoin",
           "amount": 641.0,
-          "current_value_usd": 28846078.55,
-          "share_pct": 49.66,
+          "current_value_usd": 28866986.88,
+          "share_pct": 49.47,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 1.0597108196309363e-07
@@ -50656,8 +50740,8 @@
         {
           "coin_id": "solana",
           "amount": 508074.0,
-          "current_value_usd": 29235050.59,
-          "share_pct": 50.34,
+          "current_value_usd": 29489367.69,
+          "share_pct": 50.53,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 8.399555615806058e-05
@@ -52700,6 +52784,10 @@
         ],
         [
           1797811200000,
+          508074.0
+        ],
+        [
+          1797897600000,
           508074.0
         ]
       ],
@@ -55588,6 +55676,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ]
       },
@@ -57628,6 +57720,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -57638,32 +57734,32 @@
       "symbol": "BTGO.US",
       "country": "US",
       "sol_holdings": 318375.0,
-      "sol_current_value_usd": 18322192.05,
+      "sol_current_value_usd": 18488320.91,
       "sol_total_cost_usd": 34833000.0,
       "sol_avg_entry_usd": 109.41,
       "pct_of_sol_supply": 0.053,
       "m_nav": null,
-      "total_treasury_value_usd": 191761661.25,
-      "sol_share_pct": 9.55,
+      "total_treasury_value_usd": 192041152.4,
+      "sol_share_pct": 9.62,
       "is_pure_sol": false,
       "holdings_breakdown": [
         {
           "coin_id": "bitcoin",
           "amount": 3854.0,
-          "current_value_usd": 173441455.45,
-          "share_pct": 90.45,
+          "current_value_usd": 173562195.71,
+          "share_pct": 90.38,
           "total_cost_usd": 257424000.0,
           "avg_entry_usd": 66793.98028022834,
-          "amount_per_share": 3.2786048490004256e-05
+          "amount_per_share": 3.200465039030062e-05
         },
         {
           "coin_id": "solana",
           "amount": 318375.0,
-          "current_value_usd": 18320205.8,
-          "share_pct": 9.55,
+          "current_value_usd": 18478956.69,
+          "share_pct": 9.62,
           "total_cost_usd": 34833000.0,
           "avg_entry_usd": 109.40871613663133,
-          "amount_per_share": 0.0027084219481071886
+          "amount_per_share": 0.0026438714499252614
         }
       ],
       "website_url": "https://www.bitgo.com/",
@@ -58731,6 +58827,10 @@
         ],
         [
           1797811200000,
+          318375.0
+        ],
+        [
+          1797897600000,
           318375.0
         ]
       ],
@@ -63083,6 +63183,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ]
       },
@@ -64151,6 +64255,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -64161,32 +64269,32 @@
       "symbol": "DEFI.NE",
       "country": "CA",
       "sol_holdings": 61000.0,
-      "sol_current_value_usd": 3510494.59,
+      "sol_current_value_usd": 3542324.54,
       "sol_total_cost_usd": null,
       "sol_avg_entry_usd": null,
       "pct_of_sol_supply": 0.01,
       "m_nav": 0.79,
-      "total_treasury_value_usd": 123452628.8,
-      "sol_share_pct": 2.84,
+      "total_treasury_value_usd": 123528987.15,
+      "sol_share_pct": 2.87,
       "is_pure_sol": false,
       "holdings_breakdown": [
         {
           "coin_id": "bitcoin",
           "amount": 2596.9563,
-          "current_value_usd": 116870752.57,
-          "share_pct": 94.67,
+          "current_value_usd": 116952111.47,
+          "share_pct": 94.68,
           "total_cost_usd": null,
           "avg_entry_usd": null,
-          "amount_per_share": 6.687670735475896e-06
+          "amount_per_share": 6.680788999794196e-06
         },
         {
           "coin_id": "coredaoorg",
           "amount": 7100000.0,
-          "current_value_usd": 37721.92,
+          "current_value_usd": 37713.64,
           "share_pct": 0.03,
           "total_cost_usd": null,
           "avg_entry_usd": null,
-          "amount_per_share": 0.018283889575607747
+          "amount_per_share": 0.018265075118337106
         },
         {
           "coin_id": "ethereum",
@@ -64200,29 +64308,29 @@
         {
           "coin_id": "litecoin",
           "amount": 6233.43,
-          "current_value_usd": 259489.12,
+          "current_value_usd": 259273.36,
           "share_pct": 0.21,
           "total_cost_usd": null,
           "avg_entry_usd": null,
-          "amount_per_share": 1.60523022249691e-05
+          "amount_per_share": 1.6035784111957192e-05
         },
         {
           "coin_id": "solana",
           "amount": 61000.0,
-          "current_value_usd": 3510114.03,
-          "share_pct": 2.84,
+          "current_value_usd": 3540530.37,
+          "share_pct": 2.87,
           "total_cost_usd": null,
           "avg_entry_usd": null,
-          "amount_per_share": 0.00015708693860733416
+          "amount_per_share": 0.0001569252932702202
         },
         {
           "coin_id": "sui",
           "amount": 4913918.0,
-          "current_value_usd": 2774551.16,
-          "share_pct": 2.25,
+          "current_value_usd": 2739358.31,
+          "share_pct": 2.22,
           "total_cost_usd": null,
           "avg_entry_usd": null,
-          "amount_per_share": 0.01265430057684384
+          "amount_per_share": 0.012641279069767442
         }
       ],
       "website_url": "https://defi.tech/",
@@ -67775,6 +67883,10 @@
         [
           1797811200000,
           61000.0
+        ],
+        [
+          1797897600000,
+          61000.0
         ]
       ],
       "other_holdings_charts": {
@@ -71326,6 +71438,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ],
         "coredaoorg": [
@@ -74876,6 +74992,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ],
         "ethereum": [
@@ -77402,6 +77522,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ],
         "litecoin": [
@@ -78467,6 +78591,10 @@
           ],
           [
             1797811200000,
+            0.0
+          ],
+          [
+            1797897600000,
             0.0
           ]
         ],
@@ -80737,6 +80865,10 @@
           ],
           [
             1797811200000,
+            0.0
+          ],
+          [
+            1797897600000,
             0.0
           ]
         ]
@@ -84290,6 +84422,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -84300,23 +84436,23 @@
       "symbol": "KIDZ.US",
       "country": "US",
       "sol_holdings": 57793.0,
-      "sol_current_value_usd": 3325934.65,
+      "sol_current_value_usd": 3356091.18,
       "sol_total_cost_usd": 8550000.0,
       "sol_avg_entry_usd": 147.94,
       "pct_of_sol_supply": 0.01,
       "m_nav": null,
-      "total_treasury_value_usd": 3325413.7,
+      "total_treasury_value_usd": 3354391.34,
       "sol_share_pct": 100.0,
       "is_pure_sol": true,
       "holdings_breakdown": [
         {
           "coin_id": "solana",
           "amount": 57793.0,
-          "current_value_usd": 3325413.7,
+          "current_value_usd": 3354391.34,
           "share_pct": 100.0,
           "total_cost_usd": 8550000.0,
           "avg_entry_usd": 147.94179225857803,
-          "amount_per_share": 0.06963012048192771
+          "amount_per_share": 0.05610970873786408
         }
       ],
       "website_url": "https://classover.com/en/investor-relations/",
@@ -86592,6 +86728,10 @@
         ],
         [
           1797811200000,
+          57793.0
+        ],
+        [
+          1797897600000,
           57793.0
         ]
       ],
@@ -88869,6 +89009,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -88879,23 +89023,23 @@
       "symbol": "3664.T",
       "country": "JP",
       "sol_holdings": 50811.67,
-      "sol_current_value_usd": 2924165.45,
+      "sol_current_value_usd": 2950679.11,
       "sol_total_cost_usd": 5796190.66,
       "sol_avg_entry_usd": 114.07,
       "pct_of_sol_supply": 0.009,
       "m_nav": null,
-      "total_treasury_value_usd": 2923707.43,
+      "total_treasury_value_usd": 2949184.61,
       "sol_share_pct": 100.0,
       "is_pure_sol": true,
       "holdings_breakdown": [
         {
           "coin_id": "solana",
           "amount": 50811.67,
-          "current_value_usd": 2923707.43,
+          "current_value_usd": 2949184.61,
           "share_pct": 100.0,
           "total_cost_usd": 5796190.66,
           "avg_entry_usd": 114.0720362074303,
-          "amount_per_share": 0.00042882665203814666
+          "amount_per_share": 0.00042470469742561013
         }
       ],
       "website_url": "https://wize-inc.jp",
@@ -89995,6 +90139,10 @@
         ],
         [
           1797811200000,
+          50811.67
+        ],
+        [
+          1797897600000,
           50811.67
         ]
       ],
@@ -91096,6 +91244,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -91106,19 +91258,19 @@
       "symbol": "SLAI.US",
       "country": "US",
       "sol_holdings": 44412.0,
-      "sol_current_value_usd": 2555870.26,
+      "sol_current_value_usd": 2579044.55,
       "sol_total_cost_usd": null,
       "sol_avg_entry_usd": null,
       "pct_of_sol_supply": 0.007,
       "m_nav": null,
-      "total_treasury_value_usd": 2555469.92,
+      "total_treasury_value_usd": 2577738.28,
       "sol_share_pct": 100.0,
       "is_pure_sol": true,
       "holdings_breakdown": [
         {
           "coin_id": "solana",
           "amount": 44412.0,
-          "current_value_usd": 2555469.92,
+          "current_value_usd": 2577738.28,
           "share_pct": 100.0,
           "total_cost_usd": null,
           "avg_entry_usd": null,
@@ -93143,6 +93295,10 @@
         [
           1797811200000,
           44412.0
+        ],
+        [
+          1797897600000,
+          44412.0
         ]
       ],
       "other_holdings_charts": {},
@@ -95163,6 +95319,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -95173,19 +95333,19 @@
       "symbol": "TORR.V",
       "country": "CA",
       "sol_holdings": 40039.0,
-      "sol_current_value_usd": 2304208.08,
+      "sol_current_value_usd": 2325100.53,
       "sol_total_cost_usd": 6483925.95,
       "sol_avg_entry_usd": 161.94,
       "pct_of_sol_supply": 0.007,
       "m_nav": null,
-      "total_treasury_value_usd": 2303847.16,
+      "total_treasury_value_usd": 2323922.88,
       "sol_share_pct": 100.0,
       "is_pure_sol": true,
       "holdings_breakdown": [
         {
           "coin_id": "solana",
           "amount": 40039.0,
-          "current_value_usd": 2303847.16,
+          "current_value_usd": 2323922.88,
           "share_pct": 100.0,
           "total_cost_usd": 6483925.95,
           "avg_entry_usd": 161.94025699942557,
@@ -98054,6 +98214,10 @@
         [
           1797811200000,
           40039.0
+        ],
+        [
+          1797897600000,
+          40039.0
         ]
       ],
       "other_holdings_charts": {},
@@ -100918,6 +101082,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -100928,20 +101096,20 @@
       "symbol": "NDA.V",
       "country": "CA",
       "sol_holdings": 33312.0,
-      "sol_current_value_usd": 1917075.34,
+      "sol_current_value_usd": 1934457.62,
       "sol_total_cost_usd": null,
       "sol_avg_entry_usd": null,
       "pct_of_sol_supply": 0.006,
       "m_nav": 1.68,
-      "total_treasury_value_usd": 20686236.34,
-      "sol_share_pct": 9.27,
+      "total_treasury_value_usd": 20712782.36,
+      "sol_share_pct": 9.34,
       "is_pure_sol": false,
       "holdings_breakdown": [
         {
           "coin_id": "bitcoin",
           "amount": 417.0,
-          "current_value_usd": 18769461.28,
-          "share_pct": 90.73,
+          "current_value_usd": 18779304.53,
+          "share_pct": 90.67,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 3.2507015902712815e-06
@@ -100949,8 +101117,8 @@
         {
           "coin_id": "solana",
           "amount": 33312.0,
-          "current_value_usd": 1916775.06,
-          "share_pct": 9.27,
+          "current_value_usd": 1933477.83,
+          "share_pct": 9.34,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 0.00025968194574368567
@@ -103133,6 +103301,10 @@
         ],
         [
           1797811200000,
+          33312.0
+        ],
+        [
+          1797897600000,
           33312.0
         ]
       ],
@@ -109377,6 +109549,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ]
       },
@@ -111557,6 +111733,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -111567,41 +111747,41 @@
       "symbol": "EXOD.US",
       "country": "US",
       "sol_holdings": 20673.0,
-      "sol_current_value_usd": 1189712.37,
+      "sol_current_value_usd": 1200499.59,
       "sol_total_cost_usd": null,
       "sol_avg_entry_usd": null,
       "pct_of_sol_supply": 0.003,
       "m_nav": null,
-      "total_treasury_value_usd": 32832380.25,
-      "sol_share_pct": 3.62,
+      "total_treasury_value_usd": 32871917.48,
+      "sol_share_pct": 3.65,
       "is_pure_sol": false,
       "holdings_breakdown": [
         {
           "coin_id": "bitcoin",
           "amount": 656.0,
-          "current_value_usd": 29527018.23,
-          "share_pct": 89.93,
+          "current_value_usd": 29542503.05,
+          "share_pct": 89.87,
           "total_cost_usd": null,
           "avg_entry_usd": null,
-          "amount_per_share": 2.1721854304635762e-05
+          "amount_per_share": 2.1508196721311476e-05
         },
         {
           "coin_id": "ethereum",
           "amount": 1433.0,
-          "current_value_usd": 2115836.0,
-          "share_pct": 6.44,
+          "current_value_usd": 2129522.89,
+          "share_pct": 6.48,
           "total_cost_usd": null,
           "avg_entry_usd": null,
-          "amount_per_share": 4.7450331125827815e-05
+          "amount_per_share": 4.6983606557377046e-05
         },
         {
           "coin_id": "solana",
           "amount": 20673.0,
-          "current_value_usd": 1189526.02,
-          "share_pct": 3.62,
+          "current_value_usd": 1199891.55,
+          "share_pct": 3.65,
           "total_cost_usd": null,
           "avg_entry_usd": null,
-          "amount_per_share": 0.0006845364238410596
+          "amount_per_share": 0.0006778032786885246
         }
       ],
       "website_url": "https://www.exodus.com/",
@@ -113641,6 +113821,10 @@
         ],
         [
           1797811200000,
+          20673.0
+        ],
+        [
+          1797897600000,
           20673.0
         ]
       ],
@@ -117993,6 +118177,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ],
         "ethereum": [
@@ -120030,6 +120218,10 @@
           ],
           [
             1797811200000,
+            0.0
+          ],
+          [
+            1797897600000,
             0.0
           ]
         ]
@@ -122071,6 +122263,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -122081,32 +122277,32 @@
       "symbol": "DCC.AX",
       "country": "AU",
       "sol_holdings": 20423.0,
-      "sol_current_value_usd": 1175325.1,
+      "sol_current_value_usd": 1185981.87,
       "sol_total_cost_usd": null,
       "sol_avg_entry_usd": null,
       "pct_of_sol_supply": 0.003,
       "m_nav": null,
-      "total_treasury_value_usd": 13958177.02,
-      "sol_share_pct": 8.42,
+      "total_treasury_value_usd": 13975123.35,
+      "sol_share_pct": 8.48,
       "is_pure_sol": false,
       "holdings_breakdown": [
         {
           "coin_id": "bitcoin",
           "amount": 284.0,
-          "current_value_usd": 12783038.38,
-          "share_pct": 91.58,
+          "current_value_usd": 12789742.17,
+          "share_pct": 91.52,
           "total_cost_usd": null,
           "avg_entry_usd": null,
-          "amount_per_share": 2.0752497241525455e-07
+          "amount_per_share": 2.0665366591960882e-07
         },
         {
           "coin_id": "solana",
           "amount": 20423.0,
-          "current_value_usd": 1175138.64,
-          "share_pct": 8.42,
+          "current_value_usd": 1185381.18,
+          "share_pct": 8.48,
           "total_cost_usd": null,
           "avg_entry_usd": null,
-          "amount_per_share": 1.4923529970551914e-05
+          "amount_per_share": 1.4860872602380883e-05
         }
       ],
       "website_url": "https://www.digitalx.com/",
@@ -123862,6 +124058,10 @@
         ],
         [
           1797811200000,
+          20423.0
+        ],
+        [
+          1797897600000,
           20423.0
         ]
       ],
@@ -136254,6 +136454,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ]
       },
@@ -138010,6 +138214,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -138020,20 +138228,20 @@
       "symbol": "8267.HK",
       "country": "CN",
       "sol_holdings": 18205.0,
-      "sol_current_value_usd": 1047681.21,
+      "sol_current_value_usd": 1057180.63,
       "sol_total_cost_usd": 3003825.0,
       "sol_avg_entry_usd": 165.0,
       "pct_of_sol_supply": 0.003,
       "m_nav": null,
-      "total_treasury_value_usd": 3036987.88,
-      "sol_share_pct": 34.49,
+      "total_treasury_value_usd": 3046840.38,
+      "sol_share_pct": 34.67,
       "is_pure_sol": false,
       "holdings_breakdown": [
         {
           "coin_id": "bitcoin",
           "amount": 44.2,
-          "current_value_usd": 1989472.87,
-          "share_pct": 65.51,
+          "current_value_usd": 1990431.74,
+          "share_pct": 65.33,
           "total_cost_usd": 1240000.06,
           "avg_entry_usd": 28054.3,
           "amount_per_share": 1.196243470729925e-07
@@ -138041,8 +138249,8 @@
         {
           "coin_id": "solana",
           "amount": 18205.0,
-          "current_value_usd": 1047515.0,
-          "share_pct": 34.49,
+          "current_value_usd": 1056408.64,
+          "share_pct": 34.67,
           "total_cost_usd": 3003825.0,
           "avg_entry_usd": 165.0,
           "amount_per_share": 4.927061625483775e-05
@@ -139925,6 +140133,10 @@
         ],
         [
           1797811200000,
+          18205.0
+        ],
+        [
+          1797897600000,
           18205.0
         ]
       ],
@@ -145009,6 +145221,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ]
       },
@@ -146889,6 +147105,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -146899,20 +147119,20 @@
       "symbol": "BTC.BK",
       "country": "TH",
       "sol_holdings": 14706.0,
-      "sol_current_value_usd": 846316.94,
+      "sol_current_value_usd": 853990.57,
       "sol_total_cost_usd": null,
       "sol_avg_entry_usd": null,
       "pct_of_sol_supply": 0.002,
-      "m_nav": 2.37,
-      "total_treasury_value_usd": 29264634.97,
-      "sol_share_pct": 2.89,
+      "m_nav": 2.36,
+      "total_treasury_value_usd": 29377567.77,
+      "sol_share_pct": 2.9,
       "is_pure_sol": false,
       "holdings_breakdown": [
         {
           "coin_id": "binancecoin",
           "amount": 43022.4,
-          "current_value_usd": 18872817.35,
-          "share_pct": 64.49,
+          "current_value_usd": 18961443.98,
+          "share_pct": 64.54,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 3.983253123373966e-06
@@ -146920,8 +147140,8 @@
         {
           "coin_id": "bitcoin",
           "amount": 164.7,
-          "current_value_usd": 7413262.05,
-          "share_pct": 25.33,
+          "current_value_usd": 7416835.0,
+          "share_pct": 25.25,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 1.5248842217535335e-08
@@ -146929,8 +147149,8 @@
         {
           "coin_id": "ethereum",
           "amount": 1444.2,
-          "current_value_usd": 2132372.89,
-          "share_pct": 7.29,
+          "current_value_usd": 2145921.82,
+          "share_pct": 7.3,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 1.3371207000949928e-07
@@ -146938,8 +147158,8 @@
         {
           "coin_id": "solana",
           "amount": 14706.0,
-          "current_value_usd": 846182.67,
-          "share_pct": 2.89,
+          "current_value_usd": 853366.96,
+          "share_pct": 2.9,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 1.3615632887132645e-06
@@ -149107,6 +149327,10 @@
         [
           1797811200000,
           14706.0
+        ],
+        [
+          1797897600000,
+          14706.0
         ]
       ],
       "other_holdings_charts": {
@@ -151269,6 +151493,10 @@
           ],
           [
             1797811200000,
+            0.0
+          ],
+          [
+            1797897600000,
             0.0
           ]
         ],
@@ -157512,6 +157740,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ],
         "ethereum": [
@@ -159673,6 +159905,10 @@
           ],
           [
             1797811200000,
+            0.0
+          ],
+          [
+            1797897600000,
             0.0
           ]
         ]
@@ -161838,6 +162074,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -161848,20 +162088,20 @@
       "symbol": "DEVS",
       "country": "CA",
       "sol_holdings": 12127.64,
-      "sol_current_value_usd": 697934.67,
+      "sol_current_value_usd": 704262.9,
       "sol_total_cost_usd": null,
       "sol_avg_entry_usd": null,
       "pct_of_sol_supply": 0.002,
       "m_nav": null,
-      "total_treasury_value_usd": 1699018.14,
-      "sol_share_pct": 41.09,
+      "total_treasury_value_usd": 1704773.67,
+      "sol_share_pct": 41.28,
       "is_pure_sol": false,
       "holdings_breakdown": [
         {
           "coin_id": "bitcoin",
           "amount": 22.229,
-          "current_value_usd": 1000939.58,
-          "share_pct": 58.91,
+          "current_value_usd": 1001025.05,
+          "share_pct": 58.72,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 4.6494457226521644e-07
@@ -161869,8 +162109,8 @@
         {
           "coin_id": "solana",
           "amount": 12127.64,
-          "current_value_usd": 698078.56,
-          "share_pct": 41.09,
+          "current_value_usd": 703748.62,
+          "share_pct": 41.28,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 0.0002536632503660322
@@ -163642,6 +163882,10 @@
         [
           1797811200000,
           12127.64
+        ],
+        [
+          1797897600000,
+          12127.64
         ]
       ],
       "other_holdings_charts": {
@@ -165408,6 +165652,10 @@
           ],
           [
             1797811200000,
+            0.0
+          ],
+          [
+            1797897600000,
             0.0
           ]
         ]
@@ -167177,6 +167425,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -167187,20 +167439,20 @@
       "symbol": "LGHL.US",
       "country": "SG",
       "sol_holdings": 10820.0,
-      "sol_current_value_usd": 622681.17,
+      "sol_current_value_usd": 628327.07,
       "sol_total_cost_usd": null,
       "sol_avg_entry_usd": null,
       "pct_of_sol_supply": 0.002,
-      "m_nav": 54.72,
-      "total_treasury_value_usd": 17595111.12,
-      "sol_share_pct": 3.54,
+      "m_nav": 56.34,
+      "total_treasury_value_usd": 17233558.32,
+      "sol_share_pct": 3.64,
       "is_pure_sol": false,
       "holdings_breakdown": [
         {
           "coin_id": "bitcoin",
           "amount": 88.49,
-          "current_value_usd": 3984576.14,
-          "share_pct": 22.65,
+          "current_value_usd": 3984916.39,
+          "share_pct": 23.12,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 5.900592126320281e-08
@@ -167208,8 +167460,8 @@
         {
           "coin_id": "hyperliquid",
           "amount": 194727.0,
-          "current_value_usd": 12987725.42,
-          "share_pct": 73.81,
+          "current_value_usd": 12620773.68,
+          "share_pct": 73.23,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 0.00012984570041608878
@@ -167217,8 +167469,8 @@
         {
           "coin_id": "solana",
           "amount": 10820.0,
-          "current_value_usd": 622809.55,
-          "share_pct": 3.54,
+          "current_value_usd": 627868.25,
+          "share_pct": 3.64,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 7.214872506134642e-06
@@ -169395,6 +169647,10 @@
         [
           1797811200000,
           10820.0
+        ],
+        [
+          1797897600000,
+          10820.0
         ]
       ],
       "other_holdings_charts": {
@@ -170901,6 +171157,10 @@
           ],
           [
             1797811200000,
+            0.0
+          ],
+          [
+            1797897600000,
             0.0
           ]
         ],
@@ -173080,6 +173340,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ],
         "sui": [
@@ -175241,6 +175505,10 @@
           ],
           [
             1797811200000,
+            0.0
+          ],
+          [
+            1797897600000,
             0.0
           ]
         ]
@@ -177406,6 +177674,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -177416,20 +177688,20 @@
       "symbol": "JPEG.NE",
       "country": "CA",
       "sol_holdings": 1321.0700000000002,
-      "sol_current_value_usd": 76026.38,
+      "sol_current_value_usd": 76715.72,
       "sol_total_cost_usd": null,
       "sol_avg_entry_usd": null,
       "pct_of_sol_supply": 0.0,
       "m_nav": null,
-      "total_treasury_value_usd": 302535.65,
-      "sol_share_pct": 25.14,
+      "total_treasury_value_usd": 303172.63,
+      "sol_share_pct": 25.29,
       "is_pure_sol": false,
       "holdings_breakdown": [
         {
           "coin_id": "bitcoin",
           "amount": 5.03,
-          "current_value_usd": 226493.59,
-          "share_pct": 74.86,
+          "current_value_usd": 226512.93,
+          "share_pct": 74.71,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 5.358474485991265e-08
@@ -177437,8 +177709,8 @@
         {
           "coin_id": "solana",
           "amount": 1321.0700000000002,
-          "current_value_usd": 76042.05,
-          "share_pct": 25.14,
+          "current_value_usd": 76659.7,
+          "share_pct": 25.29,
           "total_cost_usd": null,
           "avg_entry_usd": null,
           "amount_per_share": 1.4073399382124217e-05
@@ -179122,6 +179394,10 @@
         [
           1797811200000,
           1321.0700000000002
+        ],
+        [
+          1797897600000,
+          1321.0700000000002
         ]
       ],
       "other_holdings_charts": {
@@ -180800,6 +181076,10 @@
           ],
           [
             1797811200000,
+            0.0
+          ],
+          [
+            1797897600000,
             0.0
           ]
         ]
@@ -182481,6 +182761,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ]
     },
@@ -182496,18 +182780,18 @@
       "sol_avg_entry_usd": null,
       "pct_of_sol_supply": 0.0,
       "m_nav": 1.98,
-      "total_treasury_value_usd": 67610859.26,
+      "total_treasury_value_usd": 67605818.56,
       "sol_share_pct": 0.0,
       "is_pure_sol": false,
       "holdings_breakdown": [
         {
           "coin_id": "bitcoin",
           "amount": 1501.2708680499998,
-          "current_value_usd": 67610859.26,
+          "current_value_usd": 67605818.56,
           "share_pct": 100.0,
           "total_cost_usd": 147280200.19,
           "avg_entry_usd": 98103.68223643892,
-          "amount_per_share": 1.0072263455551826e-05
+          "amount_per_share": 1.0071587736817387e-05
         },
         {
           "coin_id": "dogecoin",
@@ -183067,6 +183351,10 @@
         ],
         [
           1797811200000,
+          0.0
+        ],
+        [
+          1797897600000,
           0.0
         ]
       ],
@@ -186339,6 +186627,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ],
         "dogecoin": [
@@ -186860,6 +187152,10 @@
           ],
           [
             1797811200000,
+            0.0
+          ],
+          [
+            1797897600000,
             0.0
           ]
         ],
@@ -187383,6 +187679,10 @@
           [
             1797811200000,
             0.0
+          ],
+          [
+            1797897600000,
+            0.0
           ]
         ],
         "ripple": [
@@ -187904,6 +188204,10 @@
           ],
           [
             1797811200000,
+            0.0
+          ],
+          [
+            1797897600000,
             0.0
           ]
         ]
@@ -188428,6 +188732,10 @@
         ],
         [
           1797811200000,
+          0.0
+        ],
+        [
+          1797897600000,
           0.0
         ]
       ]
@@ -190364,6 +190672,10 @@
         [
           1797811200000,
           0.0
+        ],
+        [
+          1797897600000,
+          0.0
         ]
       ],
       "other_holdings_charts": {},
@@ -192271,6 +192583,10 @@
         ],
         [
           1797811200000,
+          0.0
+        ],
+        [
+          1797897600000,
           0.0
         ]
       ]
@@ -198733,6 +199049,13 @@
     },
     {
       "date": "2026-12-21",
+      "total_sol": 18822495.38,
+      "pure_play_sol": 16292658.67,
+      "multi_asset_sol": 2529836.71,
+      "active_companies": 22
+    },
+    {
+      "date": "2026-12-22",
       "total_sol": 18822495.38,
       "pure_play_sol": 16292658.67,
       "multi_asset_sol": 2529836.71,
@@ -208468,12 +208791,17 @@
     {
       "date": "2026-12-21",
       "price": 59.4661,
-      "volume_usd": 1716958487.88
+      "volume_usd": 1792403804.04
     },
     {
-      "date": "2026-12-21",
-      "price": 57.5396,
-      "volume_usd": 1716958487.88
+      "date": "2026-12-22",
+      "price": 57.9814,
+      "volume_usd": 1866211379.3
+    },
+    {
+      "date": "2026-12-22",
+      "price": 58.0722,
+      "volume_usd": 1866211379.3
     }
   ],
   "solana_dex_pools": [
@@ -208481,57 +208809,57 @@
       "pool_address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
       "name": "SOL / USDC",
       "dex": "orca",
-      "reserve_usd": 14638901.29,
-      "volume_24h_usd": 60301307.14
+      "reserve_usd": 14665155.43,
+      "volume_24h_usd": 52732017.89
     },
     {
       "pool_address": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
       "name": "SOL / USDC",
       "dex": "raydium",
-      "reserve_usd": 9368373.62,
-      "volume_24h_usd": 1525189.62
+      "reserve_usd": 9414213.66,
+      "volume_24h_usd": 1708145.07
     },
     {
       "pool_address": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
       "name": "SOL / USDC",
       "dex": "raydium-clmm",
-      "reserve_usd": 5133238.35,
-      "volume_24h_usd": 14240681.82
+      "reserve_usd": 5179715.26,
+      "volume_24h_usd": 11829061.28
     },
     {
       "pool_address": "Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
       "name": "USDC / SOL",
       "dex": "pumpswap",
-      "reserve_usd": 3202655.79,
-      "volume_24h_usd": 779739.75
+      "reserve_usd": 3220238.24,
+      "volume_24h_usd": 868216.47
     },
     {
       "pool_address": "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6",
       "name": "SOL / USDC",
       "dex": "meteora",
-      "reserve_usd": 2102786.69,
-      "volume_24h_usd": 9070931.57
+      "reserve_usd": 2118288.19,
+      "volume_24h_usd": 6842264.07
     },
     {
       "pool_address": "BGm1tav58oGcsQJehL9WXBFXF7D27vZsKefj4xJKD5Y",
       "name": "SOL / USDC",
       "dex": "meteora",
-      "reserve_usd": 1989519.05,
-      "volume_24h_usd": 2873282.51
+      "reserve_usd": 2016966.63,
+      "volume_24h_usd": 2397703.51
     },
     {
       "pool_address": "DJNtGuBGEQiUCWE8F981M2C3ZghZt2XLD8f2sQdZ6rsZ",
       "name": "SOL / USDC",
       "dex": "pancakeswap-v3-solana",
-      "reserve_usd": 455886.98,
-      "volume_24h_usd": 3559988.54
+      "reserve_usd": 459459.26,
+      "volume_24h_usd": 3321265.28
     },
     {
-      "pool_address": "HTvjzsfX3yU6BUodCjZ5vZkUrAxMDTrBs3CJaq43ashR",
+      "pool_address": "BwNJma5cJzn9jobrsc4d7UuWHekjai1B7oUdRzRnVqAM",
       "name": "SOL / USDC",
-      "dex": "meteora",
-      "reserve_usd": 143414.31,
-      "volume_24h_usd": 7602890.8
+      "dex": "zerofi",
+      "reserve_usd": 421039.49,
+      "volume_24h_usd": 2977341.27
     }
   ]
 }
